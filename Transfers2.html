@@ -103,7 +103,7 @@ tbody tr:hover{background:#f0f5f4}
 <script>
 let allTransfers=[],filteredTransfers=[],allSales=[],transferToDelete=null,currentTransferForDetails=null;
 function getDB(){
-  const cands=[window.supabaseClient,window.db,window.supabaseDb,window.SUPABASE_CLIENT];
+  const cands=[window._supabase,window.supabaseClient,window.db,window.supabaseDb,window.SUPABASE_CLIENT];
   for(const c of cands){ if(c && typeof c.from==='function') return c; }
   // js/supabase.js في مشروعك أحياناً يعرّف supabase كعميل، وأحياناً كالمكتبة فقط
   if(window.supabase && typeof window.supabase.from==='function') return window.supabase;
@@ -271,15 +271,33 @@ async function saveTransfer(){
   else if(method==='بنك'){ const bn=getVal('bankName').trim(); if(!bn){ showNotification('❌ أدخل اسم البنك','error'); return; } extraData.bank_name=bn; extraData.bank_account=getVal('bankAccount').trim(); extraData.bank_ref=getVal('bankRef').trim(); }
   else if(method==='محفظة'){ let wn=getVal('walletName'); if(wn==='أخرى'){ wn=getVal('otherWalletName').trim(); if(!wn){ showNotification('❌ أدخل اسم المحفظة','error'); return; } } extraData.wallet_name=wn; extraData.wallet_number=getVal('walletNumber').trim(); extraData.wallet_ref=getVal('walletRef').trim(); }
   else if(method==='بريد'){ const em=getVal('emailTo').trim(); if(!em){ showNotification('❌ أدخل البريد الإلكتروني','error'); return; } extraData.email_to=em; extraData.email_subject=getVal('emailSubject').trim(); extraData.email_notes=getVal('emailNotes').trim(); }
-  const payload={from_person:fromPerson,to_person:toPerson,amount:amount,transfer_date:transferDate,method:method,note:note,extra_data:JSON.stringify(extraData),created_at:new Date().toISOString()};
+  const payload={from_person:fromPerson,to_person:toPerson,amount:amount,transfer_date:transferDate,method:method,note:note,extra_data:extraData,created_at:new Date().toISOString()};
+  const minimal={from_person:fromPerson,to_person:toPerson,amount:amount,transfer_date:transferDate,method:method,note:note};
   const db=await waitForDB(4);
   try{
     if(!db) throw new Error('no-db');
-    let error; if(id) ({error}=await db.from('transfers').update(payload).eq('id',id)); else ({error}=await db.from('transfers').insert([payload]));
+    let error;
+    if(id) ({error}=await db.from('transfers').update(payload).eq('id',id));
+    else ({error}=await db.from('transfers').insert([payload]));
+    // لو العمود extra_data / created_at مش موجود، جرّب من غيرهم
+    if(error && /extra_data|created_at|column|PGRST204/i.test(error.message||'')){
+      console.warn('retry without extra_data/created_at:',error.message);
+      if(id) ({error}=await db.from('transfers').update(minimal).eq('id',id));
+      else ({error}=await db.from('transfers').insert([minimal]));
+    }
     if(error) throw error;
-    showNotification(id?'✅ تم تعديل التحويل':'✅ تم حفظ التحويل بنجاح','success');
+    showNotification(id?'✅ تم تعديل التحويل (Supabase)':'✅ تم حفظ التحويل في قاعدة البيانات','success');
     closeModal('transferModal'); await loadTransfers(true);
-  }catch(err){ console.warn('save fallback local:',err.message); saveToLocalStorage(payload,id); }
+  }catch(err){
+    console.error('save failed:',err);
+    // RLS = السبب الأشهر: الجدول مقفول ومفيش Policy
+    if(/42501|row-level|RLS|permission|policy/i.test(err.message||'') || /42501|row-level|RLS|permission|policy/i.test(err.code||'')){
+      showNotification('❌ قاعدة البيانات رفضت الحفظ (RLS) - نفّذ ملف SQL اللي بعتّه','error');
+      setStatus('❌ RLS يمنع الحفظ - نفّذ SQL في Supabase',false);
+      return;
+    }
+    saveToLocalStorage(payload,id);
+  }
 }
 function saveToLocalStorage(payload,id){
   let transfers=JSON.parse(localStorage.getItem('transfers')||'[]');
