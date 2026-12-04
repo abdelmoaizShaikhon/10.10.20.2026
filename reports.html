@@ -8,11 +8,11 @@
 <link rel="stylesheet" href="css/style.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Tajawal',sans-serif;background:#f0f4f4;min-height:100vh}
+html,body{overflow-y:auto!important;height:auto!important;overscroll-behavior-y:auto!important}body{font-family:'Tajawal',sans-serif;background:#f0f4f4;min-height:100vh;position:static!important;overflow-y:auto!important}
 .navbar{background:linear-gradient(135deg,#0f3d3e,#0a2e2f);color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center}
 .nav-brand{font-weight:800;font-size:18px}
 .btn-nav{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25);padding:6px 14px;border-radius:16px;cursor:pointer;font-family:'Tajawal',sans-serif}
-.main-content{padding:16px;max-width:1200px;margin:0 auto;padding-bottom:90px}
+.main-content{padding:16px;max-width:1200px;margin:0 auto;padding-bottom:90px;overflow:visible!important;height:auto!important;max-height:none!important}
 .page-header{padding:12px 4px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 .page-header h2{font-size:20px;font-weight:800}
 .report-tabs{display:flex;gap:8px;padding:0 4px 12px;flex-wrap:wrap}
@@ -25,7 +25,7 @@ body{font-family:'Tajawal',sans-serif;background:#f0f4f4;min-height:100vh}
 .period-badge.active{background:#14b8a6;color:#fff;border-color:#14b8a6}
 .btn-primary,.btn-success,.btn-warning{padding:10px 22px;border-radius:25px;cursor:pointer;font-family:'Tajawal',sans-serif;font-weight:700;font-size:13px;border:none;white-space:nowrap}
 .btn-primary{background:#14b8a6;color:#fff}.btn-success{background:#0f3d3e;color:#fff}.btn-warning{background:#d4af37;color:#fff}
-.report-card{background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(15,61,62,.08);border:1px solid #d1d9d9;overflow:hidden;margin:0 4px 16px}
+.report-card{background:#fff;overflow:visible!important;border-radius:12px;box-shadow:0 2px 10px rgba(15,61,62,.08);border:1px solid #d1d9d9;overflow:hidden;margin:0 4px 16px}
 .report-card .header{padding:12px 18px;background:#f8fafc;border-bottom:1px solid #d1d9d9;font-weight:700;font-size:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 .report-card .body{padding:15px}
 .report-summary{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:15px}
@@ -47,7 +47,7 @@ tfoot td{background:#e8f0ef;font-weight:800;border-top:2px solid #d1d9d9;color:#
 .notif-success{background:#d1fae5;color:#059669}.notif-error{background:#fee2e2;color:#dc2626}.notif-warning{background:#fef3c7;color:#92400e}.notif-info{background:#e0f2f1;color:#0f766e}
 .bottom-nav{display:none}
 @media(max-width:1024px){.report-summary{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:768px){.report-summary{grid-template-columns:repeat(2,1fr);gap:8px}.filter-bar{flex-direction:column}.filter-bar input,.filter-bar select,.filter-bar .btn-primary,.filter-bar .btn-success{width:100%}.period-group{width:100%;justify-content:center}.tab-btn{flex:1}.report-card{margin:0 4px 12px}.table-wrapper{max-height:none;overflow:visible;border:none;background:transparent}table{min-width:unset;display:block;width:100%}thead{display:none}tbody{display:block}tbody tr{display:block;background:#fff;border-radius:12px;margin-bottom:10px;padding:12px;box-shadow:0 2px 10px rgba(15,61,62,.08);border:1px solid #d1d9d9}tbody td{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed #e2e8f0;text-align:right!important;white-space:normal!important;font-size:13px;min-height:36px}tbody td:last-child{border-bottom:none}tbody td::before{content:attr(data-label);font-weight:700;color:#64748b;font-size:12px;flex-shrink:0;margin-left:10px}tfoot{display:block;background:#fff;border-radius:12px;margin-bottom:10px;padding:12px;border:2px solid #14b8a6}tfoot tr{display:block}tfoot td{display:flex;justify-content:space-between;padding:8px 0;text-align:right!important;border:none;border-bottom:1px dashed #e2e8f0;background:transparent;font-size:13px}tfoot td:last-child{border-bottom:none}tfoot td::before{content:attr(data-label);font-weight:700;color:#64748b;font-size:12px}.bottom-nav{display:flex!important;position:fixed;bottom:0;right:0;left:0;z-index:200;background:#0f3d3e;padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;align-items:center}.bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;color:rgba(255,255,255,.7);text-decoration:none;font-size:11px;font-weight:700;padding:6px 4px;border-radius:10px;flex:1;text-align:center}.bottom-nav a.active{color:#fff;background:rgba(255,255,255,.15)}.bottom-nav .nav-icon{font-size:20px}body{padding-bottom:72px}}
+@media(max-width:768px){.report-summary{grid-template-columns:repeat(2,1fr);gap:8px}.filter-bar{flex-direction:column}.filter-bar input,.filter-bar select,.filter-bar .btn-primary,.filter-bar .btn-success{width:100%}.period-group{width:100%;justify-content:center}.tab-btn{flex:1}.report-card{margin:0 4px 12px}.table-wrapper{max-height:60vh!important;overflow-x:auto!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;border:1px solid #d1d9d9!important;background:#fff!important;border-radius:8px!important}table{min-width:unset;display:block;width:100%}table.keep-table{display:table!important;min-width:650px!important}table.keep-table thead{display:table-header-group!important}table.keep-table tbody{display:table-row-group!important}table.keep-table tbody tr{display:table-row!important}table.keep-table tbody td{display:table-cell!important}table.keep-table tbody td::before{display:none!important}thead{display:none}tbody{display:block}tbody tr{display:block;background:#fff;border-radius:12px;margin-bottom:10px;padding:12px;box-shadow:0 2px 10px rgba(15,61,62,.08);border:1px solid #d1d9d9}tbody td{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed #e2e8f0;text-align:right!important;white-space:normal!important;font-size:13px;min-height:36px}tbody td:last-child{border-bottom:none}tbody td::before{content:attr(data-label);font-weight:700;color:#64748b;font-size:12px;flex-shrink:0;margin-left:10px}tfoot{display:block;background:#fff;border-radius:12px;margin-bottom:10px;padding:12px;border:2px solid #14b8a6}tfoot tr{display:block}tfoot td{display:flex;justify-content:space-between;padding:8px 0;text-align:right!important;border:none;border-bottom:1px dashed #e2e8f0;background:transparent;font-size:13px}tfoot td:last-child{border-bottom:none}tfoot td::before{content:attr(data-label);font-weight:700;color:#64748b;font-size:12px}.bottom-nav{display:flex!important;position:fixed;bottom:0;right:0;left:0;z-index:200;background:#0f3d3e;padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;align-items:center}.bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;color:rgba(255,255,255,.7);text-decoration:none;font-size:11px;font-weight:700;padding:6px 4px;border-radius:10px;flex:1;text-align:center}.bottom-nav a.active{color:#fff;background:rgba(255,255,255,.15)}.bottom-nav .nav-icon{font-size:20px}body{padding-bottom:72px}}
 </style>
 </head>
 <body>
@@ -59,6 +59,9 @@ tfoot td{background:#e8f0ef;font-weight:800;border-top:2px solid #d1d9d9;color:#
 <div class="filter-bar"><div class="period-group"><span class="period-badge active" data-period="all" onclick="setPeriod('all',this)">الكل</span><span class="period-badge" data-period="today" onclick="setPeriod('today',this)">اليوم</span><span class="period-badge" data-period="week" onclick="setPeriod('week',this)">7 أيام</span><span class="period-badge" data-period="month" onclick="setPeriod('month',this)">الشهر</span><span class="period-badge" data-period="3months" onclick="setPeriod('3months',this)">3 أشهر</span><span class="period-badge" data-period="year" onclick="setPeriod('year',this)">العام</span><span class="period-badge" data-period="custom" onclick="setPeriod('custom',this)">مخصص</span></div><input type="date" id="dateFrom" style="display:none;"><input type="date" id="dateTo" style="display:none;"><button class="btn-primary" onclick="applyFilter()">🔍 عرض</button><button class="btn-warning" onclick="window.print()">🖨 طباعة</button><span id="loadStatus">● جاري التحميل...</span></div>
 <div id="debugBox">⏳ جاري تحميل التقارير...</div>
 <div class="report-card" id="reportCard"><div class="header"><span id="reportTitle">📋 التقرير المالي</span><span id="periodLabel" style="font-size:12px;color:#95a5a6;font-weight:400;">الكل</span></div><div class="body"><div class="report-summary" id="reportSummary"><div class="summary-item" style="border-top:3px solid #14b8a6;"><div class="label">📐 إجمالي الأمتار المباعة</div><div class="value" style="color:#14b8a6;" id="totalSqm">0</div><div class="sub-value">م²</div></div><div class="summary-item" style="border-top:3px solid #64748b;"><div class="label">📦 إجمالي الكراتين</div><div class="value" style="color:#64748b;" id="totalBoxes">0</div><div class="sub-value">كرتون</div></div><div class="summary-item" style="border-top:3px solid #f59e0b;"><div class="label">💵 إجمالي التكلفة</div><div class="value" style="color:#f59e0b;" id="totalCost">0 ج.م</div></div><div class="summary-item" style="border-top:3px solid #0891b2;"><div class="label">💰 إجمالي المبيعات</div><div class="value" style="color:#0891b2;" id="totalSales">0 ج.م</div></div><div class="summary-item" style="border-top:3px solid #8b5cf6;"><div class="label">💎 إجمالي الربح</div><div class="value" style="color:#8b5cf6;" id="totalProfit">0 ج.م</div></div><div class="summary-item" style="border-top:3px solid #10b981;"><div class="label">✅ الصافي بعد المصروفات</div><div class="value" style="color:#10b981;" id="netProfit">0 ج.م</div><div class="sub-value" id="expensesHint">المصروفات: 0 ج.م</div></div></div><div class="table-wrapper"><table id="reportTable"><thead id="reportTableHead"><tr><th>#</th><th>رقم الفاتورة</th><th>التاريخ</th><th>العميل</th><th>الكمية (م²)</th><th>الكمية (كرتون)</th><th>إجمالي المبيعات</th><th>التكلفة</th><th>الربح</th></tr></thead><tbody id="reportTableBody"><tr><td colspan="9" style="text-align:center;padding:40px;color:#94a3b8;">جاري التحميل...</td></tr></tbody><tfoot id="reportTableFoot"></tfoot></table></div></div></div>
+
+<div class="report-card" id="transfersCard"><div class="header"><span>💸 تقرير التحويلات</span><span id="transfersTotalLabel" style="font-size:12px;color:#0f766e;font-weight:700;">إجمالي التحويلات: 0 ج.م</span></div><div class="body"><div class="table-wrapper"><table class="keep-table"><thead><tr><th>#</th><th>التاريخ</th><th>من</th><th>إلى</th><th>المبلغ</th><th>الطريقة</th><th>البيان</th></tr></thead><tbody id="transfersTableBody"><tr><td colspan="7" style="text-align:center;padding:30px;color:#94a3b8;">جاري التحميل...</td></tr></tbody><tfoot id="transfersTableFoot"></tfoot></table></div></div></div>
+<div class="report-card" id="expensesCard"><div class="header"><span>🧾 تقرير المصروفات</span><span id="expensesTotalLabel" style="font-size:12px;color:#dc2626;font-weight:700;">إجمالي المصروفات: 0 ج.م</span></div><div class="body"><div class="table-wrapper"><table class="keep-table"><thead><tr><th>#</th><th>التاريخ</th><th>النوع</th><th>طريقة الدفع</th><th>المبلغ</th><th>الوصف</th></tr></thead><tbody id="expensesTableBody"><tr><td colspan="6" style="text-align:center;padding:30px;color:#94a3b8;">جاري التحميل...</td></tr></tbody><tfoot id="expensesTableFoot"></tfoot></table></div></div></div>
 </main>
 <nav class="bottom-nav"><a href="dashboard.html"><span class="nav-icon">🏠</span><span class="nav-label">الرئيسية</span></a><a href="sales.html"><span class="nav-icon">🛒</span><span class="nav-label">بيع</span></a><a href="products.html"><span class="nav-icon">📦</span><span class="nav-label">مخزن</span></a><a href="transfers.html"><span class="nav-icon">💸</span><span class="nav-label">تحويلات</span></a><a href="reports.html" class="active"><span class="nav-icon">📈</span><span class="nav-label">تقارير</span></a></nav>
 
@@ -66,7 +69,7 @@ tfoot td{background:#e8f0ef;font-weight:800;border-top:2px solid #d1d9d9;color:#
 <script src="js/supabase.js"></script>
 <script src="js/db.js"></script>
 <script>
-let allSales=[],allProducts=[],allExpenses=[],allCustomers=[];
+let allSales=[],allProducts=[],allExpenses=[],allCustomers=[],allTransfers=[];
 let currentPeriod='all',currentTab='financial';
 function getDB(){ const cands=[window._supabase,window.supabaseClient,window.db,window.supabaseDb,window.SUPABASE_CLIENT]; for(const c of cands){ if(c&&typeof c.from==='function') return c; } if(window.supabase&&typeof window.supabase.from==='function') return window.supabase; return null; }
 async function waitForDB(tries=20){ for(let i=0;i<tries;i++){ const c=getDB(); if(c) return c; await new Promise(r=>setTimeout(r,250)); } return getDB(); }
@@ -92,11 +95,11 @@ async function fetchTable(db,table){
 async function loadData(force=false){
   const db=await waitForDB();
   if(!db){ setStatus('⚠ Supabase غير متصل',false); const dbg=document.getElementById('debugBox'); if(dbg) dbg.innerHTML='⚠ عميل Supabase مش موجود - راجع ملف js/supabase.js'; return; }
-  const [sales,products,expenses,customers]=await Promise.all([fetchTable(db,'sales'),fetchTable(db,'products'),fetchTable(db,'expenses'),fetchTable(db,'customers')]);
-  allSales=sales; allProducts=products; allExpenses=expenses; allCustomers=customers;
+  const [sales,products,expenses,customers,transfers]=await Promise.all([fetchTable(db,'sales'),fetchTable(db,'products'),fetchTable(db,'expenses'),fetchTable(db,'customers'),fetchTable(db,'transfers')]);
+  allSales=sales; allProducts=products; allExpenses=expenses; allCustomers=customers; allTransfers=transfers;
   const dbg=document.getElementById('debugBox');
-  if(dbg){ dbg.innerHTML='✅ وصل من القاعدة - مبيعات: <b>'+allSales.length+'</b> - منتجات: <b>'+allProducts.length+'</b> - مصروفات: <b>'+allExpenses.length+'</b> - عملاء: <b>'+allCustomers.length+'</b>'; dbg.style.background='#d1fae5'; dbg.style.borderColor='#059669'; dbg.style.color='#065f46'; }
-  setStatus('● مبيعات: '+allSales.length+' | مصروفات: '+allExpenses.length+' | منتجات: '+allProducts.length,true);
+  if(dbg){ dbg.innerHTML='✅ وصل من القاعدة - مبيعات: <b>'+allSales.length+'</b> - منتجات: <b>'+allProducts.length+'</b> - مصروفات: <b>'+allExpenses.length+'</b> - تحويلات: <b>'+allTransfers.length+'</b> - عملاء: <b>'+allCustomers.length+'</b>'; dbg.style.background='#d1fae5'; dbg.style.borderColor='#059669'; dbg.style.color='#065f46'; }
+  setStatus('● مبيعات: '+allSales.length+' | مصروفات: '+allExpenses.length+' | تحويلات: '+allTransfers.length+' | منتجات: '+allProducts.length,true);
   applyFilter();
 }
 function getProduct(id){ if(!id) return null; return allProducts.find(p=>String(p.id)===String(id))||null; }
@@ -126,7 +129,25 @@ function applyFilter(){
   generateReport(from,to);
 }
 function inRange(v,from,to){ const k=dateKey(v); if(!k) return false; if(from&&k<from) return false; if(to&&k>to) return false; return true; }
-function generateReport(from,to){ if(currentTab==='financial') generateFinancialReport(from,to); else if(currentTab==='sales') generateSalesReport(from,to); else if(currentTab==='products') generateProductsReport(from,to); }
+function generateReport(from,to){ if(currentTab==='financial') generateFinancialReport(from,to); else if(currentTab==='sales') generateSalesReport(from,to); else if(currentTab==='products') generateProductsReport(from,to); renderTransfersReport(from,to); renderExpensesReport(from,to); }
+function renderTransfersReport(from,to){
+  const list=allTransfers.filter(t=>currentPeriod==='all'||inRange(t.transfer_date||t.date||t.created_at,from,to));
+  const total=list.reduce((s,t)=>s+(Number(t.amount)||0),0);
+  const lbl=document.getElementById('transfersTotalLabel'); if(lbl) lbl.textContent='إجمالي التحويلات: '+formatNum(total)+' ج.م (عدد: '+list.length+')';
+  const tbody=document.getElementById('transfersTableBody'); if(!tbody) return;
+  if(!list.length) tbody.innerHTML='<tr><td colspan="7" style="text-align:center;padding:30px;color:#95a5a6;">لا توجد تحويلات في هذه الفترة - جرب فترة "الكل"</td></tr>';
+  else tbody.innerHTML=list.map((t,i)=>{ let extra={}; try{ extra=typeof t.extra_data==='string'?JSON.parse(t.extra_data):(t.extra_data||{}); }catch(e){} const method=t.method==='محفظة'?('📱 '+(extra.wallet_name||'محفظة')):t.method==='بنك'?('🏦 '+(extra.bank_name||'بنكي')):t.method==='كاش'?'💵 كاش':escapeHtml(t.method||'-'); return '<tr><td>'+(i+1)+'</td><td>'+formatDate(t.transfer_date||t.date||t.created_at)+'</td><td style="color:#dc2626;font-weight:700;">'+escapeHtml(t.from_person||'-')+'</td><td style="color:#059669;font-weight:700;">'+escapeHtml(t.to_person||'-')+'</td><td style="color:#0891b2;font-weight:700;">'+formatNum(t.amount)+' ج.م</td><td>'+method+'</td><td style="text-align:right;">'+escapeHtml(t.note||'-')+'</td></tr>'; }).join('');
+  const foot=document.getElementById('transfersTableFoot'); if(foot) foot.innerHTML='<tr><td colspan="4" style="text-align:left;">الإجمالي</td><td>'+formatNum(total)+' ج.م</td><td colspan="2">عدد التحويلات: '+list.length+'</td></tr>';
+}
+function renderExpensesReport(from,to){
+  const list=allExpenses.filter(e=>currentPeriod==='all'||inRange(e.date||e.created_at,from,to));
+  const total=list.reduce((s,e)=>s+(Number(e.amount)||0),0);
+  const lbl=document.getElementById('expensesTotalLabel'); if(lbl) lbl.textContent='إجمالي المصروفات: '+formatNum(total)+' ج.م (عدد: '+list.length+')';
+  const tbody=document.getElementById('expensesTableBody'); if(!tbody) return;
+  if(!list.length) tbody.innerHTML='<tr><td colspan="6" style="text-align:center;padding:30px;color:#95a5a6;">لا توجد مصروفات في هذه الفترة - جرب فترة "الكل"</td></tr>';
+  else tbody.innerHTML=list.map((e,i)=>'<tr><td>'+(i+1)+'</td><td>'+formatDate(e.date||e.created_at)+'</td><td>'+escapeHtml(e.type||'-')+'</td><td>'+escapeHtml(e.payment_method||'-')+'</td><td style="color:#dc2626;font-weight:700;">'+formatNum(e.amount)+' ج.م</td><td style="text-align:right;">'+escapeHtml(e.description||'-')+'</td></tr>').join('');
+  const foot=document.getElementById('expensesTableFoot'); if(foot) foot.innerHTML='<tr><td colspan="4" style="text-align:left;">الإجمالي</td><td>'+formatNum(total)+' ج.م</td><td>عدد المصروفات: '+list.length+'</td></tr>';
+}
 function generateFinancialReport(from,to){
   document.getElementById('reportTitle').textContent='📋 التقرير المالي';
   const filteredSales=allSales.filter(s=>currentPeriod==='all'||inRange(s.date||s.sale_date||s.created_at,from,to));
