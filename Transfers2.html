@@ -83,13 +83,13 @@ tbody tr:hover{background:#f0f5f4}
 <nav class="navbar"><div class="nav-brand"><span class="brand-icon">🏢</span><span class="brand-name">شركة العبادي</span></div><div class="nav-actions"><span class="user-name" id="userName">👤 مدير النظام</span><button class="btn-nav" onclick="toggleSidebar()">☰</button></div></nav>
 <aside id="sidebar" class="sidebar"><div class="sidebar-header"><h3>القائمة الرئيسية</h3><button class="btn-close-sidebar" onclick="toggleSidebar()">✕</button></div><nav class="sidebar-nav"><a href="dashboard.html"><span class="nav-icon">📊</span> لوحة التحكم</a><a href="sales.html"><span class="nav-icon">🛒</span> نقطة البيع</a><a href="products.html"><span class="nav-icon">📦</span> المنتجات</a><a href="purchases.html"><span class="nav-icon">🚚</span> المشتريات</a><a href="customers.html"><span class="nav-icon">👤</span> العملاء</a><a href="suppliers.html"><span class="nav-icon">🏢</span> الموردين</a><a href="accounts.html"><span class="nav-icon">💰</span> الحسابات</a><a href="transfers.html" class="active"><span class="nav-icon">💸</span> التحويلات</a><a href="expenses.html"><span class="nav-icon">🧾</span> المصروفات</a><a href="reports.html"><span class="nav-icon">📈</span> التقارير</a><a href="users.html"><span class="nav-icon">👥</span> المستخدمين</a><a href="settings.html"><span class="nav-icon">⚙</span> الإعدادات</a><a href="#" onclick="logout()"><span class="nav-icon">🚪</span> تسجيل الخروج</a></nav></aside>
 <main class="main-content">
-<div class="page-header"><h2>💸 التحويلات المالية</h2></div>
+<div class="page-header"><h2>💸 التحويلات المالية</h2><div style="font-size:13px;color:#64748b;margin-top:4px;">📅 اليوم: <strong id="todayLabel" style="color:#0f3d3e;"></strong> - معروض كل التحويلات بدون فلتر</div></div>
 <div class="sales-summary-card"><div class="item"><div class="value" id="salesPaidTotal">0 ج.م</div><div class="label">💰 إجمالي المبيعات المدفوعة</div><div class="sub" id="salesPaidCount">0 فاتورة</div></div><div class="item"><div class="value" id="transfersTotal">0 ج.م</div><div class="label">💸 إجمالي التحويلات</div><div class="sub" id="transfersCount">0 عملية</div></div><div class="item"><div class="value" id="remainingToTransfer">0 ج.م</div><div class="label">⚠ المتبقي للتحويل</div><div class="sub">من المبيعات المدفوعة</div></div></div>
 <div class="stats-row"><div class="stat-card"><div class="number green" id="cashAmount">0 ج.م</div><div class="label">💵 كاش</div></div><div class="stat-card"><div class="number blue" id="bankAmount">0 ج.م</div><div class="label">🏦 بنكي</div></div><div class="stat-card"><div class="number orange" id="walletAmount">0 ج.م</div><div class="label">📱 محافظ إلكترونية</div></div><div class="stat-card"><div class="number purple" id="emailAmount">0 ج.م</div><div class="label">📧 بريد إلكتروني</div></div></div>
 <div class="filter-bar"><input type="date" id="dateFrom" onchange="filterTransfers()"><input type="date" id="dateTo" onchange="filterTransfers()"><select id="methodFilter" onchange="filterTransfers()"><option value="all">جميع الطرق</option><option value="كاش">💵 كاش</option><option value="بنك">🏦 بنكي</option><option value="محفظة">📱 محفظة</option><option value="بريد">📧 بريد</option></select><input type="text" id="searchInput" placeholder="🔍 بحث..." oninput="filterTransfers()"><button class="btn-add" onclick="openTransferModal()">➕ تحويل جديد</button><button class="btn-gold" onclick="printTransfersReport()">🖨 طباعة</button><button class="btn-gold" onclick="loadTransfers(true)">عرض التحويلات</button><button class="btn-gold" onclick="syncLocalTransfers()">🔄 مزامنة المحلي</button><button class="btn-gold" onclick="clearFilters()">✖ مسح الفلاتر</button><span id="loadStatus">● جاري التحميل...</span></div>
+<div class="table-wrapper"><div class="table-scroll"><table><thead><tr><th>#</th><th>التاريخ</th><th>من</th><th>إلى</th><th>المبلغ</th><th>الطريقة / المحفظة</th><th>البيان</th><th>إجراءات</th></tr></thead><tbody id="transfersTable"><tr><td colspan="8" style="text-align:center;padding:40px;color:#94a3b8;">⏳ جاري التحميل...</td></tr></tbody></table></div></div>
 <div class="report-card"><div class="card-header"><span>💰 أرصدة الأشخاص</span><button class="btn-primary" onclick="loadBalances()" style="padding:6px 14px;font-size:12px;">🔄 تحديث</button></div><div class="card-body"><div id="balancesContainer" class="balances-grid"><p style="text-align:center;padding:20px;color:#94a3b8;grid-column:1/-1;">جاري التحميل...</p></div></div></div>
 <div class="report-card"><div class="card-header"><span>📱 تفصيل المحافظ الإلكترونية</span></div><div class="card-body"><div id="walletsContainer" class="wallets-grid"><p style="text-align:center;padding:20px;color:#94a3b8;grid-column:1/-1;">لا توجد محافظ</p></div></div></div>
-<div class="table-wrapper"><div class="table-scroll"><table><thead><tr><th>#</th><th>التاريخ</th><th>من</th><th>إلى</th><th>المبلغ</th><th>الطريقة / المحفظة</th><th>البيان</th><th>إجراءات</th></tr></thead><tbody id="transfersTable"><tr><td colspan="8" style="text-align:center;padding:40px;color:#94a3b8;">⏳ جاري التحميل...</td></tr></tbody></table></div></div>
 </main>
 <nav class="bottom-nav"><a href="dashboard.html"><span class="nav-icon">🏠</span><span class="nav-label">الرئيسية</span></a><a href="sales.html"><span class="nav-icon">🛒</span><span class="nav-label">بيع</span></a><a href="transfers.html" class="active"><span class="nav-icon">💸</span><span class="nav-label">تحويلات</span></a><a href="reports.html"><span class="nav-icon">📈</span><span class="nav-label">تقارير</span></a></nav>
 </div>
@@ -115,9 +115,9 @@ async function waitForDB(tries=20){
   return getDB();
 }
 function setStatus(t,ok=true){ const el=document.getElementById('loadStatus'); if(el){ el.textContent=t; el.style.background=ok?'#d1fae5':'#fee2e2'; el.style.color=ok?'#059669':'#dc2626'; } }
-document.addEventListener('DOMContentLoaded', async ()=>{
+document.addEventListener('DOMContentLoaded', async ()=>{ const _tl=document.getElementById('todayLabel'); if(_tl) _tl.textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   try{ if(typeof checkAuth==='function') await checkAuth(); }catch(e){}
-  const d=document.getElementById('transferDate'); if(d) d.value=new Date().toISOString().split('T')[0];
+  const d=document.getElementById('transferDate'); if(d){ const _t=new Date(); d.value=_t.getFullYear()+'-'+String(_t.getMonth()+1).padStart(2,'0')+'-'+String(_t.getDate()).padStart(2,'0'); }
   await bootTransfers();
   setInterval(()=>{ if(!document.hidden && !isAnyModalOpen()) bootTransfers(false); },30000);
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) bootTransfers(false); });
@@ -125,6 +125,9 @@ document.addEventListener('DOMContentLoaded', async ()=>{
 function isAnyModalOpen(){ return [...document.querySelectorAll('.modal-overlay')].some(m=>m.classList.contains('active')); }
 async function bootTransfers(showLoading=true){
   if(showLoading) setStatus('● جاري التحميل...');
+  // افتح الصفحة من غير أي فلتر - الفلترة يدوية بس
+  const clr=(id)=>{ const el=document.getElementById(id); if(el) el.value=(id==='methodFilter'?'all':''); };
+  clr('dateFrom'); clr('dateTo'); clr('methodFilter'); clr('searchInput');
   await loadSales();
   await loadTransfers();
   try{ loadStats(); }catch(e){}
@@ -177,8 +180,8 @@ async function loadTransfers(force=false){
   const dbIds=new Set(data.map(x=>String(x.id)));
   const onlyLocal=local.filter(x=>!dbIds.has(String(x.id)));
   allTransfers=[...data,...onlyLocal];
-  // طبّق الفلتر الحالي بدل ما تعرض الكل وتسيب الفلتر القديم شغال
-  filterTransfers();
+  filteredTransfers=[...allTransfers];
+  renderTransfers(filteredTransfers);
   setStatus('● Supabase: '+data.length+' | محلي: '+onlyLocal.length+' | معروض: '+filteredTransfers.length,true);
   if(data.length===0 && onlyLocal.length>0) showNotification('⚠ Supabase رجّع 0 - التحويلات المعروضة من المحلي، دوس "مزامنة المحلي"','warning');
   try{ loadStats(); loadBalances(); loadWalletsDetail(); }catch(e){}
@@ -256,7 +259,8 @@ function clearFilters(){
 function openTransferModal(){
   const setVal=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=v; };
   const titleEl=document.getElementById('transferModalTitle'); if(titleEl) titleEl.textContent='➕ تحويل جديد';
-  setVal('editTransferId',''); setVal('fromPerson',''); setVal('toPerson',''); setVal('transferAmount',''); setVal('transferDate',new Date().toISOString().split('T')[0]); setVal('transferMethod','كاش'); setVal('transferNote','');
+  const today=new Date(); const tStr=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  setVal('editTransferId',''); setVal('fromPerson',''); setVal('toPerson',''); setVal('transferAmount',''); setVal('transferDate',tStr); setVal('transferMethod','كاش'); setVal('transferNote','');
   const avail=getTotalPaidSales()-allTransfers.reduce((s,t)=>s+(Number(t.amount)||0),0);
   const av=document.getElementById('availableForTransfer'); if(av) av.textContent=formatNum(avail)+' ج.م';
   onMethodChange(); openModal('transferModal');
