@@ -55,6 +55,17 @@ tfoot td{background:#e8f0ef;font-weight:800;border-top:2px solid #d1d9d9;color:#
 #sidebarOverlay.show{display:block}
 .bottom-nav{z-index:200}
 .page-bottom-spacer{height:110px!important;display:block!important}
+
+.totals-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 4px 12px}
+.total-box{background:#fff;border:1px solid #d1d9d9;border-radius:12px;padding:16px 10px;text-align:center;box-shadow:0 2px 10px rgba(15,61,62,.08)}
+.total-box .t-label{font-size:12px;color:#64748b;font-weight:700}
+.total-box .t-value{font-size:21px;font-weight:900;margin-top:6px}
+.total-box .t-sub{font-size:11px;color:#64748b;margin-top:2px}
+.view-btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.view-btn{padding:7px 14px;border-radius:20px;border:2px solid #d1d9d9;background:#fff;font-family:'Tajawal',sans-serif;font-size:12px;font-weight:700;cursor:pointer;color:#64748b}
+.view-btn.active{background:#14b8a6;color:#fff;border-color:#14b8a6}
+.view-btn.hide-btn{border-color:#fee2e2;color:#dc2626}
+@media(max-width:768px){.totals-strip{grid-template-columns:repeat(2,1fr);gap:8px}.total-box{padding:12px 8px}.total-box .t-value{font-size:17px}}
 </style>
 </head>
 <body>
@@ -65,11 +76,18 @@ tfoot td{background:#e8f0ef;font-weight:800;border-top:2px solid #d1d9d9;color:#
 <div class="page-header"><div><h2>📈 التقارير والإحصائيات</h2><div style="font-size:13px;color:#64748b;margin-top:4px;">📅 اليوم: <strong id="todayLabel" style="color:#0f3d3e;"></strong> - معروض كل التقارير بدون فلتر افتراضي</div></div><button class="btn-primary" onclick="loadData(true)">🔄 تحديث التقارير</button></div>
 <div class="report-tabs"><button class="tab-btn active" data-tab="financial" onclick="switchTab('financial')">💰 المالية</button><button class="tab-btn" data-tab="sales" onclick="switchTab('sales')">🧾 المبيعات</button><button class="tab-btn" data-tab="products" onclick="switchTab('products')">📦 المنتجات</button></div>
 <div class="filter-bar"><div class="period-group"><span class="period-badge active" data-period="all" onclick="setPeriod('all',this)">الكل</span><span class="period-badge" data-period="today" onclick="setPeriod('today',this)">اليوم</span><span class="period-badge" data-period="week" onclick="setPeriod('week',this)">7 أيام</span><span class="period-badge" data-period="month" onclick="setPeriod('month',this)">الشهر</span><span class="period-badge" data-period="3months" onclick="setPeriod('3months',this)">3 أشهر</span><span class="period-badge" data-period="year" onclick="setPeriod('year',this)">العام</span><span class="period-badge" data-period="custom" onclick="setPeriod('custom',this)">مخصص</span></div><input type="date" id="dateFrom" style="display:none;"><input type="date" id="dateTo" style="display:none;"><button class="btn-primary" onclick="applyFilter()">🔍 عرض</button><button class="btn-warning" onclick="window.print()">🖨 طباعة</button><span id="loadStatus">● جاري التحميل...</span></div>
+
+<div class="totals-strip" id="totalsStrip">
+  <div class="total-box" style="border-top:3px solid #0891b2;"><div class="t-label">💰 إجمالي المبيعات</div><div class="t-value" style="color:#0891b2;" id="grandSales">0 ج.م</div><div class="t-sub" id="grandSalesCount">فواتير: 0</div></div>
+  <div class="total-box" style="border-top:3px solid #14b8a6;"><div class="t-label">💸 إجمالي التحويلات</div><div class="t-value" style="color:#0f766e;" id="grandTransfers">0 ج.م</div><div class="t-sub" id="grandTransfersCount">تحويلات: 0</div></div>
+  <div class="total-box" style="border-top:3px solid #dc2626;"><div class="t-label">🧾 إجمالي المصروفات</div><div class="t-value" style="color:#dc2626;" id="grandExpenses">0 ج.م</div><div class="t-sub" id="grandExpensesCount">مصروفات: 0</div></div>
+  <div class="total-box" style="border-top:3px solid #8b5cf6;"><div class="t-label">✅ المتبقي (مبيعات - تحويلات - مصروفات)</div><div class="t-value" style="color:#8b5cf6;" id="grandRemaining">0 ج.م</div><div class="t-sub" id="grandRemainingHint">المبيعات ناقص التحويلات والمصروفات</div></div>
+</div>
 <div id="debugBox">⏳ جاري تحميل التقارير...</div>
 <div class="report-card" id="reportCard"><div class="header"><span id="reportTitle">📋 التقرير المالي</span><span id="periodLabel" style="font-size:12px;color:#95a5a6;font-weight:400;">الكل</span></div><div class="body"><div class="report-summary" id="reportSummary"><div class="summary-item" style="border-top:3px solid #14b8a6;"><div class="label">📐 إجمالي الأمتار المباعة</div><div class="value" style="color:#14b8a6;" id="totalSqm">0</div><div class="sub-value">م²</div></div><div class="summary-item" style="border-top:3px solid #64748b;"><div class="label">📦 إجمالي الكراتين</div><div class="value" style="color:#64748b;" id="totalBoxes">0</div><div class="sub-value">كرتون</div></div><div class="summary-item" style="border-top:3px solid #f59e0b;"><div class="label">💵 إجمالي التكلفة</div><div class="value" style="color:#f59e0b;" id="totalCost">0 ج.م</div></div><div class="summary-item" style="border-top:3px solid #0891b2;"><div class="label">💰 إجمالي المبيعات</div><div class="value" style="color:#0891b2;" id="totalSales">0 ج.م</div></div><div class="summary-item" style="border-top:3px solid #8b5cf6;"><div class="label">💎 إجمالي الربح</div><div class="value" style="color:#8b5cf6;" id="totalProfit">0 ج.م</div></div><div class="summary-item" style="border-top:3px solid #10b981;"><div class="label">✅ الصافي بعد المصروفات</div><div class="value" style="color:#10b981;" id="netProfit">0 ج.م</div><div class="sub-value" id="expensesHint">المصروفات: 0 ج.م</div></div></div><div class="table-wrapper"><table id="reportTable"><thead id="reportTableHead"><tr><th>#</th><th>رقم الفاتورة</th><th>التاريخ</th><th>العميل</th><th>الكمية (م²)</th><th>الكمية (كرتون)</th><th>إجمالي المبيعات</th><th>التكلفة</th><th>الربح</th></tr></thead><tbody id="reportTableBody"><tr><td colspan="9" style="text-align:center;padding:40px;color:#94a3b8;">جاري التحميل...</td></tr></tbody><tfoot id="reportTableFoot"></tfoot></table></div></div></div>
 
-<div class="report-card" id="transfersCard"><div class="header"><span>💸 تقرير التحويلات</span><span id="transfersTotalLabel" style="font-size:12px;color:#0f766e;font-weight:700;">إجمالي التحويلات: 0 ج.م</span></div><div class="body"><div class="table-wrapper"><table class="keep-table"><thead><tr><th>#</th><th>التاريخ</th><th>من</th><th>إلى</th><th>المبلغ</th><th>الطريقة</th><th>البيان</th></tr></thead><tbody id="transfersTableBody"><tr><td colspan="7" style="text-align:center;padding:30px;color:#94a3b8;">جاري التحميل...</td></tr></tbody><tfoot id="transfersTableFoot"></tfoot></table></div></div></div>
-<div class="report-card" id="expensesCard"><div class="header"><span>🧾 تقرير المصروفات</span><span id="expensesTotalLabel" style="font-size:12px;color:#dc2626;font-weight:700;">إجمالي المصروفات: 0 ج.م</span></div><div class="body"><div class="table-wrapper"><table class="keep-table"><thead><tr><th>#</th><th>التاريخ</th><th>النوع</th><th>طريقة الدفع</th><th>المبلغ</th><th>الوصف</th></tr></thead><tbody id="expensesTableBody"><tr><td colspan="6" style="text-align:center;padding:30px;color:#94a3b8;">جاري التحميل...</td></tr></tbody><tfoot id="expensesTableFoot"></tfoot></table></div></div></div>
+<div class="report-card" id="transfersCard"><div class="header"><span>💸 تقرير التحويلات</span><div class="view-btns"><button class="view-btn" data-view="all" onclick="setCardView('transfers','all',this)">👁 عرض الكل</button><button class="view-btn" data-view="today" onclick="setCardView('transfers','today',this)">📅 اليوم</button><button class="view-btn" data-view="follow" onclick="setCardView('transfers','follow',this)">🔗 فترة التقرير</button><button class="view-btn hide-btn" onclick="toggleCardBody('transfersCard',this)">👁‍🗨 إخفاء</button></div><span id="transfersTotalLabel" style="font-size:12px;color:#0f766e;font-weight:700;">إجمالي التحويلات: 0 ج.م</span></div><div class="body"><div class="table-wrapper"><table class="keep-table"><thead><tr><th>#</th><th>التاريخ</th><th>من</th><th>إلى</th><th>المبلغ</th><th>الطريقة</th><th>البيان</th></tr></thead><tbody id="transfersTableBody"><tr><td colspan="7" style="text-align:center;padding:30px;color:#94a3b8;">جاري التحميل...</td></tr></tbody><tfoot id="transfersTableFoot"></tfoot></table></div></div></div>
+<div class="report-card" id="expensesCard"><div class="header"><span>🧾 تقرير المصروفات</span><div class="view-btns"><button class="view-btn" data-view="all" onclick="setCardView('expenses','all',this)">👁 عرض الكل</button><button class="view-btn" data-view="today" onclick="setCardView('expenses','today',this)">📅 اليوم</button><button class="view-btn" data-view="follow" onclick="setCardView('expenses','follow',this)">🔗 فترة التقرير</button><button class="view-btn hide-btn" onclick="toggleCardBody('expensesCard',this)">👁‍🗨 إخفاء</button></div><span id="expensesTotalLabel" style="font-size:12px;color:#dc2626;font-weight:700;">إجمالي المصروفات: 0 ج.م</span></div><div class="body"><div class="table-wrapper"><table class="keep-table"><thead><tr><th>#</th><th>التاريخ</th><th>النوع</th><th>طريقة الدفع</th><th>المبلغ</th><th>الوصف</th></tr></thead><tbody id="expensesTableBody"><tr><td colspan="6" style="text-align:center;padding:30px;color:#94a3b8;">جاري التحميل...</td></tr></tbody><tfoot id="expensesTableFoot"></tfoot></table></div></div></div>
 <div class="page-bottom-spacer"></div>
 </main>
 <nav class="bottom-nav"><a href="dashboard.html"><span class="nav-icon">🏠</span><span class="nav-label">الرئيسية</span></a><a href="sales.html"><span class="nav-icon">🛒</span><span class="nav-label">بيع</span></a><a href="products.html"><span class="nav-icon">📦</span><span class="nav-label">مخزن</span></a><a href="transfers.html"><span class="nav-icon">💸</span><span class="nav-label">تحويلات</span></a><a href="reports.html" class="active"><span class="nav-icon">📈</span><span class="nav-label">تقارير</span></a></nav>
@@ -79,6 +97,7 @@ tfoot td{background:#e8f0ef;font-weight:800;border-top:2px solid #d1d9d9;color:#
 <script src="js/db.js"></script>
 <script>
 let allSales=[],allProducts=[],allExpenses=[],allCustomers=[],allTransfers=[];
+let transfersViewMode='follow', expensesViewMode='follow';
 let currentPeriod='all',currentTab='financial';
 function getDB(){ const cands=[window._supabase,window.supabaseClient,window.db,window.supabaseDb,window.SUPABASE_CLIENT]; for(const c of cands){ if(c&&typeof c.from==='function') return c; } if(window.supabase&&typeof window.supabase.from==='function') return window.supabase; return null; }
 async function waitForDB(tries=20){ for(let i=0;i<tries;i++){ const c=getDB(); if(c) return c; await new Promise(r=>setTimeout(r,250)); } return getDB(); }
@@ -139,8 +158,50 @@ function applyFilter(){
 }
 function inRange(v,from,to){ const k=dateKey(v); if(!k) return false; if(from&&k<from) return false; if(to&&k>to) return false; return true; }
 function generateReport(from,to){ if(currentTab==='financial') generateFinancialReport(from,to); else if(currentTab==='sales') generateSalesReport(from,to); else if(currentTab==='products') generateProductsReport(from,to); renderTransfersReport(from,to); renderExpensesReport(from,to); }
+function cardDateFilter(list, mode, from, to, getDate){
+  if(mode==='all') return [...list];
+  if(mode==='today'){ const t=todayStr(); return list.filter(x=>dateKey(getDate(x))===t); }
+  if(mode==='follow'){ if(currentPeriod==='all') return [...list]; return list.filter(x=>inRange(getDate(x),from,to)); }
+  return [...list];
+}
+
+function updateGrandTotals(from,to){
+  // الإجماليات بتتحسب من فترة التقرير اللي فوق، مش من زرار العرض المنفصل لكل كارت
+  const salesList = currentPeriod==='all' ? allSales : allSales.filter(s=>inRange(s.date||s.sale_date||s.created_at,from,to));
+  const trList = currentPeriod==='all' ? allTransfers : allTransfers.filter(t=>inRange(t.transfer_date||t.date||t.created_at,from,to));
+  const exList = currentPeriod==='all' ? allExpenses : allExpenses.filter(e=>inRange(e.date||e.created_at,from,to));
+  const sTotal=salesList.reduce((sum,s)=>sum+(Number(s.final_total)||Number(s.total_amount)||Number(s.total)||0),0);
+  const tTotal=trList.reduce((sum,t)=>sum+(Number(t.amount)||0),0);
+  const eTotal=exList.reduce((sum,e)=>sum+(Number(e.amount)||0),0);
+  const remaining=sTotal-tTotal-eTotal;
+  const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
+  set('grandSales', formatNum(sTotal)+' ج.م'); set('grandSalesCount','فواتير: '+salesList.length);
+  set('grandTransfers', formatNum(tTotal)+' ج.م'); set('grandTransfersCount','تحويلات: '+trList.length);
+  set('grandExpenses', formatNum(eTotal)+' ج.م'); set('grandExpensesCount','مصروفات: '+exList.length);
+  set('grandRemaining', formatNum(remaining)+' ج.م');
+  const remEl=document.getElementById('grandRemaining'); if(remEl) remEl.style.color = remaining<0 ? '#dc2626' : '#8b5cf6';
+  const hint=document.getElementById('grandRemainingHint'); if(hint) hint.textContent = (currentPeriod==='all'?'كل الفترات':('الفترة: '+(from||'')+' - '+(to||''))) + ' - ' + formatNum(sTotal) + ' - ' + formatNum(tTotal) + ' - ' + formatNum(eTotal);
+}
+function setCardView(card, mode, btn){
+  if(card==='transfers') transfersViewMode=mode; else expensesViewMode=mode;
+  // تفعيل الزرار المضغوط بس
+  const cardEl=document.getElementById(card==='transfers'?'transfersCard':'expensesCard');
+  if(cardEl) cardEl.querySelectorAll('.view-btn[data-view]').forEach(b=>b.classList.toggle('active', b.dataset.view===mode));
+  const from=document.getElementById('dateFrom').value||'', to=document.getElementById('dateTo').value||'';
+  if(card==='transfers') renderTransfersReport(from,to); else renderExpensesReport(from,to);
+  const body=cardEl.querySelector('.body'); if(body) body.style.display='block';
+  showNotification(card==='transfers'?'💸 عرض التحويلات: '+(mode==='all'?'الكل':mode==='today'?'اليوم':'فترة التقرير'):'🧾 عرض المصروفات: '+(mode==='all'?'الكل':mode==='today'?'اليوم':'فترة التقرير'),'success');
+}
+function toggleCardBody(cardId, btn){
+  const card=document.getElementById(cardId); if(!card) return;
+  const body=card.querySelector('.body'); if(!body) return;
+  const hidden = body.style.display==='none';
+  body.style.display = hidden ? 'block' : 'none';
+  if(btn) btn.textContent = hidden ? '👁‍🗨 إخفاء' : '👁 عرض';
+}
 function renderTransfersReport(from,to){
-  const list=allTransfers.filter(t=>currentPeriod==='all'||inRange(t.transfer_date||t.date||t.created_at,from,to));
+  const list=cardDateFilter(allTransfers, transfersViewMode, from, to, t=>t.transfer_date||t.date||t.created_at);
+  updateGrandTotals(from,to);
   const total=list.reduce((s,t)=>s+(Number(t.amount)||0),0);
   const lbl=document.getElementById('transfersTotalLabel'); if(lbl) lbl.textContent='إجمالي التحويلات: '+formatNum(total)+' ج.م (عدد: '+list.length+')';
   const tbody=document.getElementById('transfersTableBody'); if(!tbody) return;
@@ -149,7 +210,8 @@ function renderTransfersReport(from,to){
   const foot=document.getElementById('transfersTableFoot'); if(foot) foot.innerHTML='<tr><td colspan="4" style="text-align:left;">الإجمالي</td><td>'+formatNum(total)+' ج.م</td><td colspan="2">عدد التحويلات: '+list.length+'</td></tr>';
 }
 function renderExpensesReport(from,to){
-  const list=allExpenses.filter(e=>currentPeriod==='all'||inRange(e.date||e.created_at,from,to));
+  const list=cardDateFilter(allExpenses, expensesViewMode, from, to, e=>e.date||e.created_at);
+  updateGrandTotals(from,to);
   const total=list.reduce((s,e)=>s+(Number(e.amount)||0),0);
   const lbl=document.getElementById('expensesTotalLabel'); if(lbl) lbl.textContent='إجمالي المصروفات: '+formatNum(total)+' ج.م (عدد: '+list.length+')';
   const tbody=document.getElementById('expensesTableBody'); if(!tbody) return;
@@ -203,6 +265,7 @@ document.getElementById('dateTo').addEventListener('change',function(){ if(curre
 function toggleSidebar(){ const sb=document.getElementById('sidebar'); const ov=document.getElementById('sidebarOverlay'); if(!sb) return; const willOpen=!sb.classList.contains('open'); sb.classList.toggle('open',willOpen); if(ov) ov.classList.toggle('show',willOpen); }
 function closeSidebar(){ const sb=document.getElementById('sidebar'); const ov=document.getElementById('sidebarOverlay'); if(sb) sb.classList.remove('open'); if(ov) ov.classList.remove('show'); }
 window.toggleSidebar=toggleSidebar; window.closeSidebar=closeSidebar;
+window.setCardView=setCardView; window.toggleCardBody=toggleCardBody; window.updateGrandTotals=updateGrandTotals;
 window.switchTab=switchTab; window.setPeriod=setPeriod; window.applyFilter=applyFilter; window.loadData=loadData;
 </script>
 </body>
