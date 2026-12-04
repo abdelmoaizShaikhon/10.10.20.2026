@@ -88,6 +88,8 @@ tbody tr:hover{background:#f0f5f4}
 <div class="stats-row"><div class="stat-card"><div class="number green" id="cashAmount">0 ج.م</div><div class="label">💵 كاش</div></div><div class="stat-card"><div class="number blue" id="bankAmount">0 ج.م</div><div class="label">🏦 بنكي</div></div><div class="stat-card"><div class="number orange" id="walletAmount">0 ج.م</div><div class="label">📱 محافظ إلكترونية</div></div><div class="stat-card"><div class="number purple" id="emailAmount">0 ج.م</div><div class="label">📧 بريد إلكتروني</div></div></div>
 <div class="filter-bar"><input type="date" id="dateFrom" onchange="filterTransfers()"><input type="date" id="dateTo" onchange="filterTransfers()"><select id="methodFilter" onchange="filterTransfers()"><option value="all">جميع الطرق</option><option value="كاش">💵 كاش</option><option value="بنك">🏦 بنكي</option><option value="محفظة">📱 محفظة</option><option value="بريد">📧 بريد</option></select><input type="text" id="searchInput" placeholder="🔍 بحث..." oninput="filterTransfers()"><button class="btn-add" onclick="openTransferModal()">➕ تحويل جديد</button><button class="btn-gold" onclick="printTransfersReport()">🖨 طباعة</button><button class="btn-gold" onclick="loadTransfers(true)">عرض التحويلات</button><button class="btn-gold" onclick="syncLocalTransfers()">🔄 مزامنة المحلي</button><button class="btn-gold" onclick="clearFilters()">✖ مسح الفلاتر</button><span id="loadStatus">● جاري التحميل...</span></div>
 <div class="table-wrapper"><div class="table-scroll"><table><thead><tr><th>#</th><th>التاريخ</th><th>من</th><th>إلى</th><th>المبلغ</th><th>الطريقة / المحفظة</th><th>البيان</th><th>إجراءات</th></tr></thead><tbody id="transfersTable"><tr><td colspan="8" style="text-align:center;padding:40px;color:#94a3b8;">⏳ جاري التحميل...</td></tr></tbody></table></div></div>
+<div id="debugBox" style="display:block;background:#fff3cd;border:2px solid #f59e0b;border-radius:12px;padding:12px;margin:0 16px 12px;font-size:13px;color:#92400e;line-height:1.8;">⏳ جاري تحميل التحويلات...</div>
+<div id="transfersCards" style="display:block;margin:0 16px 16px;"></div>
 <div class="report-card"><div class="card-header"><span>💰 أرصدة الأشخاص</span><button class="btn-primary" onclick="loadBalances()" style="padding:6px 14px;font-size:12px;">🔄 تحديث</button></div><div class="card-body"><div id="balancesContainer" class="balances-grid"><p style="text-align:center;padding:20px;color:#94a3b8;grid-column:1/-1;">جاري التحميل...</p></div></div></div>
 <div class="report-card"><div class="card-header"><span>📱 تفصيل المحافظ الإلكترونية</span></div><div class="card-body"><div id="walletsContainer" class="wallets-grid"><p style="text-align:center;padding:20px;color:#94a3b8;grid-column:1/-1;">لا توجد محافظ</p></div></div></div>
 </main>
@@ -219,6 +221,28 @@ function loadBalances(){
   container.innerHTML=list.map(p=>{ const c=p.net>0?'net-positive':(p.net<0?'net-negative':'net-zero'); const ic=p.net>0?'📈':(p.net<0?'📉':'➖'); const lb=p.net>0?'دائن (له)':(p.net<0?'مدين (عليه)':'متوازن'); return `<div class="balance-card"><div class="name">👤 ${escapeHtml(p.name)}</div><div class="row"><span>📥 استلم:</span><strong style="color:#059669;">${formatNum(p.received)} ج.م</strong></div><div class="row"><span>📤 أرسل:</span><strong style="color:#dc2626;">${formatNum(p.sent)} ج.م</strong></div><div class="net ${c}"><div class="lbl">${ic} ${lb}</div><div class="val">${formatNum(Math.abs(p.net))} ج.م</div></div></div>`; }).join('');
 }
 function renderTransfers(list){
+  // Debug - يبين البيانات الخام حتى لو الجدول اتخفي
+  const dbg=document.getElementById('debugBox');
+  if(dbg){
+    if(!list||list.length===0){ dbg.innerHTML='⚠ الجدول فاضي - الكل: '+allTransfers.length+' - لو الكل > 0 يبقى الفلتر مخبيهم، دوس مسح الفلاتر'; }
+    else { const f=list[0]; dbg.innerHTML='✅ وصل '+list.length+' تحويل - أول تحويل: من <b>'+escapeHtml(f.from_person||'-')+'</b> إلى <b>'+escapeHtml(f.to_person||'-')+'</b> - المبلغ <b>'+formatNum(f.amount)+' ج.م</b> - التاريخ <b>'+escapeHtml(String(f.transfer_date||f.created_at||'-'))+'</b> - الطريقة <b>'+escapeHtml(f.method||'-')+'</b>'; dbg.style.background='#d1fae5'; dbg.style.borderColor='#059669'; dbg.style.color='#065f46'; }
+  }
+  // كروت بديلة - بتنسيق inline عشان ملف css/style.css الخارجي ميخفيهاش
+  const cards=document.getElementById('transfersCards');
+  if(cards){
+    if(!list||list.length===0){ cards.innerHTML='<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px;text-align:center;color:#94a3b8;">لا توجد تحويلات ظاهرة</div>'; }
+    else {
+      cards.innerHTML=list.map((t,i)=>{
+        let extra={}; try{ extra=typeof t.extra_data==='string'?JSON.parse(t.extra_data):(t.extra_data||{}); }catch(e){}
+        const methodTxt = t.method==='محفظة' ? ('📱 '+(extra.wallet_name||'محفظة')) : t.method==='بنك' ? ('🏦 '+(extra.bank_name||'بنكي')) : t.method==='كاش' ? '💵 كاش' : t.method==='بريد' ? '📧 بريد' : escapeHtml(t.method||'');
+        return '<div style="background:#fff;border:1px solid #d1d9d9;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px rgba(15,61,62,.08);">'
+          +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span style="font-weight:900;font-size:17px;color:#0f766e;">'+formatNum(t.amount)+' ج.م</span><span style="background:#e8f0ef;padding:4px 12px;border-radius:15px;font-size:12px;font-weight:700;">'+methodTxt+'</span></div>'
+          +'<div style="font-size:13px;color:#334155;line-height:2;">📅 <b>'+formatDate(t.transfer_date||t.created_at)+'</b> &nbsp;|&nbsp; 👤 من <b style="color:#dc2626;">'+escapeHtml(t.from_person||'-')+'</b> &nbsp;➡&nbsp; إلى <b style="color:#059669;">'+escapeHtml(t.to_person||'-')+'</b><br>📝 '+(escapeHtml(t.note||'-'))+'</div>'
+          +'<div style="display:flex;gap:8px;margin-top:10px;"><button style="flex:1;padding:10px;border:none;border-radius:8px;background:#e0f2fe;color:#1e40af;font-weight:700;cursor:pointer;" onclick="viewTransfer(\''+t.id+'\')">👁 عرض</button><button style="flex:1;padding:10px;border:none;border-radius:8px;background:#fef3c7;color:#92400e;font-weight:700;cursor:pointer;" onclick="printTransferReceipt(\''+t.id+'\')">🖨 طباعة</button><button style="flex:1;padding:10px;border:none;border-radius:8px;background:#fee2e2;color:#dc2626;font-weight:700;cursor:pointer;" onclick="confirmDeleteTransfer(\''+t.id+'\')">🗑 حذف</button></div>'
+          +'</div>';
+      }).join('');
+    }
+  }
   const tbody=document.getElementById('transfersTable'); if(!tbody) return;
   if(!list||list.length===0){ tbody.innerHTML='<tr><td colspan="8" style="text-align:center;padding:40px;color:#94a3b8;">لا توجد تحويلات ظاهرة'+(allTransfers.length>0?' - فيه '+allTransfers.length+' تحويل بس الفلتر مخبيهم<br><button class="btn-gold" style="margin-top:10px;" onclick="clearFilters()">✖ مسح الفلاتر وعرض الكل</button>':' - اضغط "عرض التحويلات" أو أضف تحويلاً جديداً')+'</td></tr>'; return; }
   let html='';
