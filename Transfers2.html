@@ -86,7 +86,7 @@ tbody tr:hover{background:#f0f5f4}
 <div class="page-header"><h2>💸 التحويلات المالية</h2></div>
 <div class="sales-summary-card"><div class="item"><div class="value" id="salesPaidTotal">0 ج.م</div><div class="label">💰 إجمالي المبيعات المدفوعة</div><div class="sub" id="salesPaidCount">0 فاتورة</div></div><div class="item"><div class="value" id="transfersTotal">0 ج.م</div><div class="label">💸 إجمالي التحويلات</div><div class="sub" id="transfersCount">0 عملية</div></div><div class="item"><div class="value" id="remainingToTransfer">0 ج.م</div><div class="label">⚠ المتبقي للتحويل</div><div class="sub">من المبيعات المدفوعة</div></div></div>
 <div class="stats-row"><div class="stat-card"><div class="number green" id="cashAmount">0 ج.م</div><div class="label">💵 كاش</div></div><div class="stat-card"><div class="number blue" id="bankAmount">0 ج.م</div><div class="label">🏦 بنكي</div></div><div class="stat-card"><div class="number orange" id="walletAmount">0 ج.م</div><div class="label">📱 محافظ إلكترونية</div></div><div class="stat-card"><div class="number purple" id="emailAmount">0 ج.م</div><div class="label">📧 بريد إلكتروني</div></div></div>
-<div class="filter-bar"><input type="date" id="dateFrom" onchange="filterTransfers()"><input type="date" id="dateTo" onchange="filterTransfers()"><select id="methodFilter" onchange="filterTransfers()"><option value="all">جميع الطرق</option><option value="كاش">💵 كاش</option><option value="بنك">🏦 بنكي</option><option value="محفظة">📱 محفظة</option><option value="بريد">📧 بريد</option></select><input type="text" id="searchInput" placeholder="🔍 بحث..." oninput="filterTransfers()"><button class="btn-add" onclick="openTransferModal()">➕ تحويل جديد</button><button class="btn-gold" onclick="printTransfersReport()">🖨 طباعة</button><button class="btn-gold" onclick="loadTransfers(true)">عرض التحويلات</button><button class="btn-gold" onclick="syncLocalTransfers()">🔄 مزامنة المحلي</button><span id="loadStatus">● جاري التحميل...</span></div>
+<div class="filter-bar"><input type="date" id="dateFrom" onchange="filterTransfers()"><input type="date" id="dateTo" onchange="filterTransfers()"><select id="methodFilter" onchange="filterTransfers()"><option value="all">جميع الطرق</option><option value="كاش">💵 كاش</option><option value="بنك">🏦 بنكي</option><option value="محفظة">📱 محفظة</option><option value="بريد">📧 بريد</option></select><input type="text" id="searchInput" placeholder="🔍 بحث..." oninput="filterTransfers()"><button class="btn-add" onclick="openTransferModal()">➕ تحويل جديد</button><button class="btn-gold" onclick="printTransfersReport()">🖨 طباعة</button><button class="btn-gold" onclick="loadTransfers(true)">عرض التحويلات</button><button class="btn-gold" onclick="syncLocalTransfers()">🔄 مزامنة المحلي</button><button class="btn-gold" onclick="clearFilters()">✖ مسح الفلاتر</button><span id="loadStatus">● جاري التحميل...</span></div>
 <div class="report-card"><div class="card-header"><span>💰 أرصدة الأشخاص</span><button class="btn-primary" onclick="loadBalances()" style="padding:6px 14px;font-size:12px;">🔄 تحديث</button></div><div class="card-body"><div id="balancesContainer" class="balances-grid"><p style="text-align:center;padding:20px;color:#94a3b8;grid-column:1/-1;">جاري التحميل...</p></div></div></div>
 <div class="report-card"><div class="card-header"><span>📱 تفصيل المحافظ الإلكترونية</span></div><div class="card-body"><div id="walletsContainer" class="wallets-grid"><p style="text-align:center;padding:20px;color:#94a3b8;grid-column:1/-1;">لا توجد محافظ</p></div></div></div>
 <div class="table-wrapper"><div class="table-scroll"><table><thead><tr><th>#</th><th>التاريخ</th><th>من</th><th>إلى</th><th>المبلغ</th><th>الطريقة / المحفظة</th><th>البيان</th><th>إجراءات</th></tr></thead><tbody id="transfersTable"><tr><td colspan="8" style="text-align:center;padding:40px;color:#94a3b8;">⏳ جاري التحميل...</td></tr></tbody></table></div></div>
@@ -177,9 +177,9 @@ async function loadTransfers(force=false){
   const dbIds=new Set(data.map(x=>String(x.id)));
   const onlyLocal=local.filter(x=>!dbIds.has(String(x.id)));
   allTransfers=[...data,...onlyLocal];
-  filteredTransfers=[...allTransfers];
-  renderTransfers(filteredTransfers);
-  setStatus('● Supabase: '+data.length+' | محلي: '+onlyLocal.length+' | معروض: '+allTransfers.length,true);
+  // طبّق الفلتر الحالي بدل ما تعرض الكل وتسيب الفلتر القديم شغال
+  filterTransfers();
+  setStatus('● Supabase: '+data.length+' | محلي: '+onlyLocal.length+' | معروض: '+filteredTransfers.length,true);
   if(data.length===0 && onlyLocal.length>0) showNotification('⚠ Supabase رجّع 0 - التحويلات المعروضة من المحلي، دوس "مزامنة المحلي"','warning');
   try{ loadStats(); loadBalances(); loadWalletsDetail(); }catch(e){}
 }
@@ -217,7 +217,7 @@ function loadBalances(){
 }
 function renderTransfers(list){
   const tbody=document.getElementById('transfersTable'); if(!tbody) return;
-  if(!list||list.length===0){ tbody.innerHTML='<tr><td colspan="8" style="text-align:center;padding:40px;color:#94a3b8;">لا توجد تحويلات - اضغط "عرض التحويلات" أو أضف تحويلاً جديداً</td></tr>'; return; }
+  if(!list||list.length===0){ tbody.innerHTML='<tr><td colspan="8" style="text-align:center;padding:40px;color:#94a3b8;">لا توجد تحويلات ظاهرة'+(allTransfers.length>0?' - فيه '+allTransfers.length+' تحويل بس الفلتر مخبيهم<br><button class="btn-gold" style="margin-top:10px;" onclick="clearFilters()">✖ مسح الفلاتر وعرض الكل</button>':' - اضغط "عرض التحويلات" أو أضف تحويلاً جديداً')+'</td></tr>'; return; }
   let html='';
   list.forEach((t,i)=>{
     let extra={}; try{ extra=typeof t.extra_data==='string'?JSON.parse(t.extra_data):(t.extra_data||{}); }catch(e){}
@@ -232,16 +232,26 @@ function renderTransfers(list){
   });
   tbody.innerHTML=html;
 }
+function getRowDate(t){ return String(t.transfer_date||t.created_at||'').slice(0,10); }
 function filterTransfers(){
   const from=document.getElementById('dateFrom')?.value||''; const to=document.getElementById('dateTo')?.value||''; const method=document.getElementById('methodFilter')?.value||'all'; const search=(document.getElementById('searchInput')?.value||'').toLowerCase().trim();
   filteredTransfers=allTransfers.filter(t=>{
-    if(from){ try{ const d=new Date(t.transfer_date||t.created_at).toISOString().split('T')[0]; if(d<from) return false; }catch(e){} }
-    if(to){ try{ const d=new Date(t.transfer_date||t.created_at).toISOString().split('T')[0]; if(d>to) return false; }catch(e){} }
+    const d=getRowDate(t);
+    if(from && d && d<from) return false;
+    if(to && d && d>to) return false;
     if(method!=='all'&&t.method!==method) return false;
     if(search){ const a=(t.from_person||'').toLowerCase().includes(search); const b=(t.to_person||'').toLowerCase().includes(search); const c=(t.note||'').toLowerCase().includes(search); if(!a&&!b&&!c) return false; }
     return true;
   });
   renderTransfers(filteredTransfers);
+  // الحالة تعكس اللي ظاهر فعلاً في الجدول مش الكل
+  setStatus('● Supabase: '+allTransfers.length+' | معروض: '+filteredTransfers.length,true);
+}
+function clearFilters(){
+  const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=v; };
+  set('dateFrom',''); set('dateTo',''); set('methodFilter','all'); set('searchInput','');
+  filterTransfers();
+  showNotification('✅ تم مسح الفلاتر - ظهرت كل التحويلات','success');
 }
 function openTransferModal(){
   const setVal=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=v; };
@@ -383,7 +393,7 @@ function printTransfersReport(){
 function openModal(id){ const el=document.getElementById(id); if(el) el.classList.add('active'); }
 function closeModal(id){ const el=document.getElementById(id); if(el) el.classList.remove('active'); if(id==='confirmModal') transferToDelete=null; }
 document.addEventListener('click',e=>{ if(e.target.classList.contains('modal-overlay')){ e.target.classList.remove('active'); if(e.target.id==='confirmModal') transferToDelete=null; } });
-window.openTransferModal=openTransferModal; window.saveTransfer=saveTransfer; window.viewTransfer=viewTransfer; window.confirmDeleteTransfer=confirmDeleteTransfer; window.deleteTransfer=deleteTransfer; window.printTransferReceipt=printTransferReceipt; window.printTransfersReport=printTransfersReport; window.filterTransfers=filterTransfers; window.loadBalances=loadBalances; window.onMethodChange=onMethodChange; window.onWalletChange=onWalletChange; window.openModal=openModal; window.closeModal=closeModal; window.loadTransfers=loadTransfers; window.syncLocalTransfers=syncLocalTransfers;
+window.openTransferModal=openTransferModal; window.saveTransfer=saveTransfer; window.viewTransfer=viewTransfer; window.confirmDeleteTransfer=confirmDeleteTransfer; window.deleteTransfer=deleteTransfer; window.printTransferReceipt=printTransferReceipt; window.printTransfersReport=printTransfersReport; window.filterTransfers=filterTransfers; window.loadBalances=loadBalances; window.onMethodChange=onMethodChange; window.onWalletChange=onWalletChange; window.openModal=openModal; window.closeModal=closeModal; window.loadTransfers=loadTransfers; window.syncLocalTransfers=syncLocalTransfers; window.clearFilters=clearFilters;
 </script>
 </body>
 </html>
