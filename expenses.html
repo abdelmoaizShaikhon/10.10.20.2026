@@ -1,139 +1,195 @@
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>المصروفات - شركة العبادي</title>
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/expenses.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>المصروفات - شركة العبادي</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Tajawal',sans-serif;background:#f0f4f4;min-height:100vh}
+.navbar{background:linear-gradient(135deg,#0f3d3e,#0a2e2f);color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.nav-brand{font-weight:800;font-size:18px}
+.btn-nav{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25);padding:6px 14px;border-radius:16px;cursor:pointer;font-family:'Tajawal',sans-serif}
+.main-content{padding:16px;max-width:1200px;margin:0 auto;padding-bottom:90px}
+.page-header{padding:12px 4px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.page-header h2{font-size:20px;font-weight:800}
+.btn-add{background:#14b8a6;color:#fff;border:none;padding:10px 20px;border-radius:25px;cursor:pointer;font-family:'Tajawal',sans-serif;font-weight:700;font-size:13px}
+.stats-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:12px 4px}
+.stat-mini{background:#fff;padding:16px;border-radius:12px;text-align:center;box-shadow:0 2px 10px rgba(15,61,62,.08);border:1px solid #d1d9d9}
+.stat-mini-value{display:block;font-size:20px;font-weight:900;color:#0f3d3e}
+.stat-mini-label{font-size:12px;color:#64748b}
+.filter-bar{background:#fff;padding:15px;border-radius:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 2px 10px rgba(15,61,62,.08);border:1px solid #d1d9d9;margin:0 4px 12px}
+.filter-bar input,.filter-bar select{padding:10px 14px;border:2px solid #d1d9d9;border-radius:25px;font-family:'Tajawal',sans-serif;font-size:13px;outline:none;background:#fafbfc;flex:1;min-width:130px}
+.btn-gold{background:#d4af37;color:#fff;border:none;padding:10px 18px;border-radius:25px;cursor:pointer;font-family:'Tajawal',sans-serif;font-weight:700;font-size:13px;white-space:nowrap}
+#loadStatus{font-size:11px;font-weight:700;color:#059669;background:#d1fae5;padding:4px 10px;border-radius:12px;white-space:nowrap}
+#debugBox{display:block;background:#fff3cd;border:2px solid #f59e0b;border-radius:12px;padding:12px;margin:0 4px 12px;font-size:13px;color:#92400e;line-height:1.8}
+.expense-card{background:#fff;border:1px solid #d1d9d9;border-radius:12px;padding:14px;margin:0 4px 12px;box-shadow:0 2px 10px rgba(15,61,62,.08)}
+.modal-overlay{position:fixed;inset:0;background:rgba(15,61,62,.6);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.active{display:flex}
+.modal-content{background:#fff;border-radius:12px;width:90%;max-width:560px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.modal-header{padding:14px 20px;border-bottom:2px solid #d1d9d9;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff}
+.modal-header h3{font-size:16px;font-weight:800}
+.modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:#fff}
+.modal-body{flex:1;overflow-y:auto;padding:20px}
+.modal-footer{padding:14px 20px;border-top:2px solid #d1d9d9;display:flex;justify-content:flex-end;gap:10px;background:#f8fafc}
+.form-group{margin-bottom:14px}.form-group label{display:block;margin-bottom:6px;font-size:13px;font-weight:700;color:#334155}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 12px;border:2px solid #d1d9d9;border-radius:8px;font-family:'Tajawal',sans-serif;font-size:14px;background:#fafbfc}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn-primary,.btn-secondary,.btn-danger{padding:10px 24px;border-radius:25px;cursor:pointer;font-family:'Tajawal',sans-serif;font-weight:600;font-size:13px;border:none}
+.btn-primary{background:#14b8a6;color:#fff}.btn-secondary{background:#e2e8f0;color:#0f3d3e}.btn-danger{background:#ef4444;color:#fff}
+.notification{position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:99999;padding:10px 24px;border-radius:20px;font-weight:700;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.2);pointer-events:none}
+.notif-success{background:#d1fae5;color:#059669}.notif-error{background:#fee2e2;color:#dc2626}.notif-warning{background:#fef3c7;color:#92400e}.notif-info{background:#e0f2f1;color:#0f766e}
+.bottom-nav{display:none}
+@media(max-width:768px){.stats-mini{grid-template-columns:1fr}.filter-bar{flex-direction:column}.filter-bar input,.filter-bar select,.filter-bar .btn-gold{width:100%}.form-row{grid-template-columns:1fr;gap:0}.modal-overlay{padding:0;align-items:flex-end}.modal-content{width:100%!important;max-width:100%!important;border-radius:20px 20px 0 0}.modal-footer{flex-direction:column-reverse}.modal-footer button{width:100%}.bottom-nav{display:flex!important;position:fixed;bottom:0;right:0;left:0;z-index:200;background:#0f3d3e;padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;align-items:center;box-shadow:0 -2px 12px rgba(0,0,0,.25)}.bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;color:rgba(255,255,255,.7);text-decoration:none;font-size:11px;font-weight:700;padding:6px 4px;border-radius:10px;flex:1;text-align:center}.bottom-nav a.active{color:#fff;background:rgba(255,255,255,.15)}.bottom-nav .nav-icon{font-size:20px}body{padding-bottom:72px}}
+</style>
 </head>
 <body>
-    <div id="app">
-        <nav class="navbar">
-            <div class="nav-brand">
-                <span class="brand-icon">🏢</span>
-                <span class="brand-name">شركة العبادي</span>
-            </div>
-            <div class="nav-actions">
-                <button class="btn-nav" onclick="toggleSidebar()">☰</button>
-            </div>
-        </nav>
+<nav class="navbar"><div class="nav-brand">🏢 شركة العبادي</div><div><span style="font-size:13px;">👤 مدير النظام</span> <button class="btn-nav" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button></div></nav>
+<aside id="sidebar" class="sidebar" style="position:fixed;top:0;right:0;bottom:0;width:250px;background:#fff;box-shadow:-2px 0 15px rgba(0,0,0,.1);transform:translateX(105%);transition:.3s;z-index:100;padding:16px;overflow-y:auto;"><div style="display:flex;justify-content:space-between;"><h3>القائمة</h3><button onclick="document.getElementById('sidebar').classList.remove('open')" style="background:none;border:none;font-size:18px;cursor:pointer;">✕</button></div><nav style="display:flex;flex-direction:column;gap:4px;margin-top:12px;"><a href="dashboard.html" style="padding:10px;color:#0f3d3e;text-decoration:none;font-weight:600;">📊 لوحة التحكم</a><a href="sales.html" style="padding:10px;color:#0f3d3e;text-decoration:none;font-weight:600;">🛒 نقطة البيع</a><a href="products.html" style="padding:10px;color:#0f3d3e;text-decoration:none;font-weight:600;">📦 المنتجات</a><a href="transfers.html" style="padding:10px;color:#0f3d3e;text-decoration:none;font-weight:600;">💸 التحويلات</a><a href="expenses.html" style="padding:10px;background:#e8f0ef;border-radius:8px;color:#0f3d3e;text-decoration:none;font-weight:600;">🧾 المصروفات</a><a href="reports.html" style="padding:10px;color:#0f3d3e;text-decoration:none;font-weight:600;">📈 التقارير</a></nav></aside>
+<main class="main-content">
+<div class="page-header"><div><h2>🧾 إدارة المصروفات</h2><div style="font-size:13px;color:#64748b;margin-top:4px;">📅 اليوم: <strong id="todayLabel" style="color:#0f3d3e;"></strong> - معروض كل المصروفات بدون فلتر</div></div><button class="btn-add" onclick="openExpenseModal()">➕ مصروف جديد</button></div>
+<div class="stats-mini"><div class="stat-mini"><span class="stat-mini-value" id="totalExpenses">0 ج.م</span><span class="stat-mini-label">إجمالي المصروفات</span></div><div class="stat-mini"><span class="stat-mini-value" id="monthExpenses">0 ج.م</span><span class="stat-mini-label">مصروفات الشهر</span></div><div class="stat-mini"><span class="stat-mini-value" id="todayExpenses">0 ج.م</span><span class="stat-mini-label">مصروفات اليوم</span></div></div>
+<div class="filter-bar"><input type="text" id="searchInput" placeholder="🔍 بحث..." oninput="filterExpenses()"><select id="typeFilter" onchange="filterExpenses()"><option value="all">جميع الأنواع</option></select><input type="date" id="dateFrom" onchange="filterExpenses()"><input type="date" id="dateTo" onchange="filterExpenses()"><button class="btn-gold" onclick="loadExpenses(true)">عرض المصروفات</button><button class="btn-gold" onclick="clearFilters()">✖ مسح الفلاتر</button><span id="loadStatus">● جاري التحميل...</span></div>
+<div id="debugBox">⏳ جاري تحميل المصروفات...</div>
+<div id="expensesList"></div>
+</main>
+<nav class="bottom-nav"><a href="dashboard.html"><span class="nav-icon">🏠</span><span class="nav-label">الرئيسية</span></a><a href="sales.html"><span class="nav-icon">🛒</span><span class="nav-label">بيع</span></a><a href="transfers.html"><span class="nav-icon">💸</span><span class="nav-label">تحويلات</span></a><a href="expenses.html" class="active"><span class="nav-icon">🧾</span><span class="nav-label">مصروفات</span></a><a href="reports.html"><span class="nav-icon">📈</span><span class="nav-label">تقارير</span></a></nav>
 
-        <aside id="sidebar" class="sidebar">
-            <div class="sidebar-header">
-                <h3>القائمة الرئيسية</h3>
-                <button class="btn-close-sidebar" onclick="toggleSidebar()">✕</button>
-            </div>
-            <nav class="sidebar-nav">
-                <a href="dashboard.html">
-                    <span class="nav-icon">📊</span> لوحة التحكم
-                </a>
-                <a href="sales.html">
-                    <span class="nav-icon">🛒</span> نقطة البيع
-                </a>
-                <a href="products.html">
-                    <span class="nav-icon">📦</span> المنتجات
-                </a>
-                <a href="purchases.html">
-                    <span class="nav-icon">🚚</span> المشتريات
-                </a>
-                <a href="customers.html">
-                    <span class="nav-icon">👤</span> العملاء
-                </a>
-                <a href="suppliers.html">
-                    <span class="nav-icon">🏢</span> الموردين
-                </a>
-                <a href="accounts.html">
-                    <span class="nav-icon">💰</span> الحسابات
-                </a>
-                <a href="expenses.html" class="active">
-                    <span class="nav-icon">🧾</span> المصروفات
-                </a>
-                <a href="reports.html">
-                    <span class="nav-icon">📈</span> التقارير
-                </a>
-                <a href="users.html">
-                    <span class="nav-icon">👥</span> المستخدمين
-                </a>
-                <a href="settings.html">
-                    <span class="nav-icon">⚙️</span> الإعدادات
-                </a>
-                <a href="#" onclick="logout()">
-                    <span class="nav-icon">🚪</span> تسجيل الخروج
-                </a>
-            </nav>
-        </aside>
+<div class="modal-overlay" id="expenseModal"><div class="modal-content"><div class="modal-header"><h3 id="expenseModalTitle">➕ مصروف جديد</h3><button class="modal-close" onclick="closeModal('expenseModal')">✕</button></div><div class="modal-body"><input type="hidden" id="editExpenseId"><div class="form-row"><div class="form-group"><label>النوع *</label><select id="expenseType"><option value="مصروفات مجمعه">مصروفات مجمعه</option><option value="إيجار">إيجار</option><option value="كهرباء">كهرباء</option><option value="مياه">مياه</option><option value="صيانة">صيانة</option><option value="مواصلات">مواصلات</option><option value="رواتب">رواتب</option><option value="أخرى">أخرى</option></select></div><div class="form-group"><label>طريقة الدفع *</label><select id="expensePayment"><option value="كاش">💵 كاش</option><option value="بنك">🏦 بنك</option><option value="محفظة">📱 محفظة</option></select></div></div><div class="form-row"><div class="form-group"><label>المبلغ (ج.م) *</label><input type="number" id="expenseAmount" step="0.01" min="0.01" placeholder="0.00"></div><div class="form-group"><label>التاريخ *</label><input type="date" id="expenseDate"></div></div><div class="form-group"><label>الوصف / البيان</label><textarea id="expenseDesc" rows="2" placeholder="مثال: فاتورة كهرباء الشهر"></textarea></div></div><div class="modal-footer"><button class="btn-secondary" onclick="closeModal('expenseModal')">إلغاء</button><button class="btn-primary" onclick="saveExpense()">💾 حفظ المصروف</button></div></div></div>
+<div class="modal-overlay" id="confirmModal"><div class="modal-content" style="max-width:450px;"><div class="modal-header" style="background:#fef3c7;color:#0f3d3e;"><h3>⚠ تأكيد الحذف</h3><button class="modal-close" style="color:#0f3d3e;" onclick="closeModal('confirmModal')">✕</button></div><div class="modal-body"><p style="text-align:center;font-size:15px;line-height:1.7;" id="confirmMessage">هل أنت متأكد؟</p></div><div class="modal-footer" style="justify-content:center;"><button class="btn-secondary" onclick="closeModal('confirmModal')">إلغاء</button><button class="btn-danger" onclick="deleteExpense()">🗑 حذف</button></div></div></div>
 
-        <main class="main-content">
-            <div class="page-header">
-                <h2>🧾 إدارة المصروفات</h2>
-                <button class="btn-add" onclick="openExpenseModal()">➕ مصروف جديد</button>
-            </div>
-
-            <div class="stats-mini">
-                <div class="stat-mini">
-                    <span class="stat-mini-value" id="totalExpenses">0 ج.م</span>
-                    <span class="stat-mini-label">إجمالي المصروفات</span>
-                </div>
-                <div class="stat-mini">
-                    <span class="stat-mini-value" id="monthExpenses">0 ج.م</span>
-                    <span class="stat-mini-label">مصروفات الشهر</span>
-                </div>
-                <div class="stat-mini">
-                    <span class="stat-mini-value" id="todayExpenses">0 ج.م</span>
-                    <span class="stat-mini-label">مصروفات اليوم</span>
-                </div>
-            </div>
-
-            <div class="filter-bar">
-                <input type="text" id="searchInput" placeholder="🔍 بحث..." oninput="filterExpenses()">
-                <select id="typeFilter" onchange="filterExpenses()">
-                    <option value="all">جميع الأنواع</option>
-                    <option value="مصروفات مجمعه">مصروفات مجمعه</option>
-                </select>
-                <select id="monthFilter" onchange="filterExpenses()">
-                    <option value="all">كل الشهور</option>
-                </select>
-            </div>
-
-            <div class="expenses-list" id="expensesList">
-                <div class="empty-state">
-                    <div class="empty-icon">🧾</div>
-                    <p>جاري تحميل المصروفات...</p>
-                </div>
-            </div>
-        </main>
-
-        <nav class="bottom-nav">
-            <a href="dashboard.html">
-                <span class="nav-icon">🏠</span>
-                <span class="nav-label">الرئيسية</span>
-            </a>
-            <a href="sales.html">
-                <span class="nav-icon">🛒</span>
-                <span class="nav-label">بيع</span>
-            </a>
-            <a href="products.html">
-                <span class="nav-icon">📦</span>
-                <span class="nav-label">مخزن</span>
-            </a>
-            <a href="purchases.html">
-                <span class="nav-icon">🚚</span>
-                <span class="nav-label">مشتريات</span>
-            </a>
-            <a href="reports.html">
-                <span class="nav-icon">📈</span>
-                <span class="nav-label">تقارير</span>
-            </a>
-        </nav>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="js/supabase.js"></script>
-    <script src="js/db.js"></script>
-    <script src="js/session.js"></script>
-    <script src="js/expenses.js"></script>
-    <script src="js/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+<script src="js/db.js"></script>
+<script>
+let allExpenses=[],filteredExpenses=[],expenseToDelete=null;
+function getDB(){ const cands=[window._supabase,window.supabaseClient,window.db,window.supabaseDb,window.SUPABASE_CLIENT]; for(const c of cands){ if(c&&typeof c.from==='function') return c; } if(window.supabase&&typeof window.supabase.from==='function') return window.supabase; return null; }
+async function waitForDB(tries=20){ for(let i=0;i<tries;i++){ const c=getDB(); if(c) return c; await new Promise(r=>setTimeout(r,250)); } return getDB(); }
+function todayStr(){ const t=new Date(); return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'); }
+function setStatus(t,ok=true){ const el=document.getElementById('loadStatus'); if(el){ el.textContent=t; el.style.background=ok?'#d1fae5':'#fee2e2'; el.style.color=ok?'#059669':'#dc2626'; } }
+function formatNum(n){ const x=Number(n); return isNaN(x)?'0':x.toLocaleString('en-EG',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function formatDate(d){ if(!d) return '-'; try{ return new Date(d).toLocaleDateString('ar-EG'); }catch(e){ return String(d).slice(0,10); } }
+function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function showNotification(msg,type='info'){ const ex=document.querySelector('.notification'); if(ex) ex.remove(); const div=document.createElement('div'); div.className='notification notif-'+type; div.textContent=msg; document.body.appendChild(div); setTimeout(()=>div.remove(),3500); }
+document.addEventListener('DOMContentLoaded', async ()=>{
+  const tl=document.getElementById('todayLabel'); if(tl) tl.textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const d=document.getElementById('expenseDate'); if(d) d.value=todayStr();
+  // افتح من غير فلتر - الفلترة يدوية بس
+  const clr=id=>{ const el=document.getElementById(id); if(el) el.value=(id==='typeFilter'?'all':''); };
+  clr('dateFrom'); clr('dateTo'); clr('typeFilter'); clr('searchInput');
+  await loadExpenses();
+  setInterval(()=>{ if(!document.hidden && !document.querySelector('.modal-overlay.active')) loadExpenses(false); },30000);
+});
+async function loadExpenses(force=false){
+  const db=await waitForDB();
+  const local=JSON.parse(localStorage.getItem('expenses')||'[]');
+  if(!db){ allExpenses=local; filteredExpenses=[...allExpenses]; renderExpenses(filteredExpenses); setStatus('⚠ Supabase غير متصل - يعرض المحلي فقط',false); return; }
+  let data=null,lastErr=null;
+  const attempts=[()=>db.from('expenses').select('*').order('date',{ascending:false}),()=>db.from('expenses').select('*').order('created_at',{ascending:false}),()=>db.from('expenses').select('*')];
+  for(const fn of attempts){ try{ const res=await fn(); if(res.error) throw res.error; data=res.data||[]; lastErr=null; break; }catch(e){ lastErr=e; } }
+  if(lastErr){ console.error(lastErr); allExpenses=local; filteredExpenses=[...allExpenses]; renderExpenses(filteredExpenses); setStatus('⚠ خطأ: '+(lastErr.message||''),false); if(force) showNotification('❌ لم تصل المصروفات: '+(lastErr.message||''),'error'); return; }
+  const dbIds=new Set(data.map(x=>String(x.id)));
+  const onlyLocal=local.filter(x=>!dbIds.has(String(x.id)));
+  allExpenses=[...data,...onlyLocal]; filteredExpenses=[...allExpenses];
+  renderExpenses(filteredExpenses);
+  setStatus('● Supabase: '+data.length+' | محلي: '+onlyLocal.length+' | معروض: '+filteredExpenses.length,true);
+  updateStats(); buildTypeFilter();
+}
+function updateStats(){
+  const total=allExpenses.reduce((s,x)=>s+(Number(x.amount)||0),0);
+  const t=todayStr(); const todayTotal=allExpenses.filter(x=>String(x.date||'').slice(0,10)===t).reduce((s,x)=>s+(Number(x.amount)||0),0);
+  const m=t.slice(0,7); const monthTotal=allExpenses.filter(x=>String(x.date||'').slice(0,7)===m).reduce((s,x)=>s+(Number(x.amount)||0),0);
+  const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
+  set('totalExpenses',formatNum(total)+' ج.م'); set('monthExpenses',formatNum(monthTotal)+' ج.م'); set('todayExpenses',formatNum(todayTotal)+' ج.م');
+}
+function buildTypeFilter(){
+  const sel=document.getElementById('typeFilter'); if(!sel) return;
+  const cur=sel.value; const types=[...new Set(allExpenses.map(x=>x.type).filter(Boolean))];
+  sel.innerHTML='<option value="all">جميع الأنواع</option>'+types.map(t=>'<option value="'+escapeHtml(t)+'">'+escapeHtml(t)+'</option>').join('');
+  if(types.includes(cur)) sel.value=cur;
+}
+function renderExpenses(list){
+  const dbg=document.getElementById('debugBox');
+  if(dbg){ if(!list||!list.length){ dbg.innerHTML='⚠ لا توجد مصروفات ظاهرة - الكل: '+allExpenses.length+' - لو الكل > 0 يبقى الفلتر مخبيهم، دوس مسح الفلاتر'; dbg.style.background='#fff3cd'; } else { const f=list[0]; dbg.innerHTML='✅ وصل '+list.length+' مصروف - أول مصروف: <b>'+escapeHtml(f.type||'-')+'</b> - المبلغ <b>'+formatNum(f.amount)+' ج.م</b> - التاريخ <b>'+escapeHtml(String(f.date||'-'))+'</b>'; dbg.style.background='#d1fae5'; dbg.style.borderColor='#059669'; dbg.style.color='#065f46'; } }
+  const box=document.getElementById('expensesList'); if(!box) return;
+  if(!list||!list.length){ box.innerHTML='<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:30px;text-align:center;color:#94a3b8;margin:0 4px;">لا توجد مصروفات - اضغط "مصروف جديد"</div>'; return; }
+  box.innerHTML=list.map(x=>{
+    return '<div class="expense-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span style="font-weight:900;font-size:17px;color:#dc2626;">'+formatNum(x.amount)+' ج.م</span><span style="background:#e8f0ef;padding:4px 12px;border-radius:15px;font-size:12px;font-weight:700;">🧾 '+escapeHtml(x.type||'-')+' - '+escapeHtml(x.payment_method||'-')+'</span></div><div style="font-size:13px;color:#334155;line-height:2;">📅 <b>'+formatDate(x.date||x.created_at)+'</b><br>📝 '+escapeHtml(x.description||'-')+'</div><div style="display:flex;gap:8px;margin-top:10px;"><button style="flex:1;padding:10px;border:none;border-radius:8px;background:#fef3c7;color:#92400e;font-weight:700;cursor:pointer;" onclick="editExpense(\''+x.id+'\')">✏ تعديل</button><button style="flex:1;padding:10px;border:none;border-radius:8px;background:#fee2e2;color:#dc2626;font-weight:700;cursor:pointer;" onclick="confirmDeleteExpense(\''+x.id+'\')">🗑 حذف</button></div></div>';
+  }).join('');
+}
+function filterExpenses(){
+  const search=(document.getElementById('searchInput')?.value||'').toLowerCase().trim();
+  const type=document.getElementById('typeFilter')?.value||'all';
+  const from=document.getElementById('dateFrom')?.value||''; const to=document.getElementById('dateTo')?.value||'';
+  filteredExpenses=allExpenses.filter(x=>{
+    const d=String(x.date||x.created_at||'').slice(0,10);
+    if(from&&d&&d<from) return false; if(to&&d&&d>to) return false;
+    if(type!=='all'&&x.type!==type) return false;
+    if(search && !((x.description||'').toLowerCase().includes(search) || (x.type||'').toLowerCase().includes(search))) return false;
+    return true;
+  });
+  renderExpenses(filteredExpenses);
+  setStatus('● Supabase: '+allExpenses.length+' | معروض: '+filteredExpenses.length,true);
+}
+function clearFilters(){ const s=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=v; }; s('dateFrom',''); s('dateTo',''); s('typeFilter','all'); s('searchInput',''); filterExpenses(); showNotification('✅ تم مسح الفلاتر','success'); }
+function openModal(id){ const el=document.getElementById(id); if(el) el.classList.add('active'); }
+function closeModal(id){ const el=document.getElementById(id); if(el) el.classList.remove('active'); }
+function openExpenseModal(){
+  const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=v; };
+  document.getElementById('expenseModalTitle').textContent='➕ مصروف جديد';
+  set('editExpenseId',''); set('expenseType','مصروفات مجمعه'); set('expensePayment','كاش'); set('expenseAmount',''); set('expenseDate',todayStr()); set('expenseDesc','');
+  openModal('expenseModal');
+}
+function editExpense(id){
+  const x=allExpenses.find(e=>String(e.id)===String(id)); if(!x) return;
+  const set=(i,v)=>{ const el=document.getElementById(i); if(el) el.value=v; };
+  document.getElementById('expenseModalTitle').textContent='✏ تعديل مصروف';
+  set('editExpenseId',x.id); set('expenseType',x.type||'مصروفات مجمعه'); set('expensePayment',x.payment_method||'كاش'); set('expenseAmount',x.amount||''); set('expenseDate',String(x.date||'').slice(0,10)); set('expenseDesc',x.description||'');
+  openModal('expenseModal');
+}
+async function saveExpense(){
+  const get=id=>{ const el=document.getElementById(id); return el?el.value:''; };
+  const id=get('editExpenseId'); const type=get('expenseType'); const payment=get('expensePayment');
+  const amount=parseFloat(get('expenseAmount')); const date=get('expenseDate'); const desc=get('expenseDesc').trim();
+  if(!amount||amount<=0){ showNotification('❌ أدخل مبلغ صحيح','error'); return; }
+  if(!date){ showNotification('❌ حدد التاريخ','error'); return; }
+  const payload={type:type,amount:amount,description:desc,payment_method:payment,date:date,created_at:new Date().toISOString()};
+  const minimal={type:type,amount:amount,description:desc,payment_method:payment,date:date};
+  const db=await waitForDB(4);
+  try{
+    if(!db) throw new Error('no-db');
+    let error,inserted=null;
+    if(id){ ({error}=await db.from('expenses').update(payload).eq('id',id)); }
+    else { const res=await db.from('expenses').insert([payload]).select().single(); error=res.error; inserted=res.data||null; }
+    if(error && /column|PGRST204/i.test(error.message||'')){
+      if(id){ ({error}=await db.from('expenses').update(minimal).eq('id',id)); }
+      else { const res=await db.from('expenses').insert([minimal]).select().single(); error=res.error; inserted=res.data||null; }
+    }
+    if(error) throw error;
+    if(inserted){ if(!allExpenses.some(e=>String(e.id)===String(inserted.id))) allExpenses.unshift(inserted); filteredExpenses=[...allExpenses]; renderExpenses(filteredExpenses); updateStats(); }
+    showNotification(id?'✅ تم تعديل المصروف':'✅ تم حفظ المصروف في قاعدة البيانات','success');
+    closeModal('expenseModal'); await loadExpenses(true);
+  }catch(err){
+    console.error('save failed:',err);
+    if(/42501|row-level|RLS|permission|policy/i.test(err.message||'')||/42501|row-level|RLS|permission|policy/i.test(err.code||'')){ showNotification('❌ القاعدة رفضت الحفظ (RLS)','error'); return; }
+    let local=JSON.parse(localStorage.getItem('expenses')||'[]');
+    if(id){ const i=local.findIndex(e=>e.id==id); if(i>=0) local[i]={...local[i],...payload}; } else { payload.id=Date.now(); local.push(payload); }
+    localStorage.setItem('expenses',JSON.stringify(local));
+    allExpenses=local; filteredExpenses=[...allExpenses]; renderExpenses(filteredExpenses); updateStats();
+    showNotification('✅ تم حفظ المصروف (محلي - راجع اتصال Supabase)','warning'); closeModal('expenseModal');
+  }
+}
+function confirmDeleteExpense(id){ expenseToDelete=id; const x=allExpenses.find(e=>String(e.id)===String(id)); const m=document.getElementById('confirmMessage'); if(m) m.innerHTML='هل أنت متأكد من حذف مصروف <strong style="color:#dc2626;">'+formatNum(x?x.amount:0)+' ج.م</strong>؟'; openModal('confirmModal'); }
+async function deleteExpense(){
+  if(!expenseToDelete) return; const id=expenseToDelete; const db=await waitForDB(4);
+  try{ if(db){ const {error}=await db.from('expenses').delete().eq('id',id); if(error) throw error; } }catch(e){ showNotification('حدث خطأ: '+e.message,'error'); }
+  let local=JSON.parse(localStorage.getItem('expenses')||'[]'); local=local.filter(e=>e.id!=id); localStorage.setItem('expenses',JSON.stringify(local));
+  showNotification('✅ تم حذف المصروف','success'); closeModal('confirmModal'); expenseToDelete=null; await loadExpenses(true);
+}
+document.addEventListener('click',e=>{ if(e.target.classList.contains('modal-overlay')) e.target.classList.remove('active'); });
+window.openExpenseModal=openExpenseModal; window.saveExpense=saveExpense; window.editExpense=editExpense; window.confirmDeleteExpense=confirmDeleteExpense; window.deleteExpense=deleteExpense; window.filterExpenses=filterExpenses; window.clearFilters=clearFilters; window.loadExpenses=loadExpenses; window.openModal=openModal; window.closeModal=closeModal;
+</script>
 </body>
 </html>
