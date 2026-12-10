@@ -114,7 +114,7 @@ function buildTypeFilter(){
 }
 function renderExpenses(list){
   const dbg=document.getElementById('debugBox');
-  if(dbg){ if(!list||!list.length){ dbg.innerHTML='⚠ لا توجد مصروفات ظاهرة - الكل: '+allExpenses.length+' - لو الكل > 0 يبقى الفلتر مخبيهم، دوس مسح الفلاتر'; dbg.style.background='#fff3cd'; } else { const f=list[0]; dbg.innerHTML='✅ وصل '+list.length+' مصروف - كل كارت فيه زراري ✏ تعديل و 🗑 حذف' - أول مصروف: <b>'+escapeHtml(f.type||'-')+'</b> - المبلغ <b>'+formatNum(f.amount)+' ج.م</b> - التاريخ <b>'+escapeHtml(String(f.date||'-'))+'</b>'; dbg.style.background='#d1fae5'; dbg.style.borderColor='#059669'; dbg.style.color='#065f46'; } }
+  if(dbg){ if(!list||!list.length){ dbg.innerHTML='⚠ لا توجد مصروفات ظاهرة - الكل: '+allExpenses.length+' - لو الكل > 0 يبقى الفلتر مخبيهم، دوس مسح الفلاتر'; dbg.style.background='#fff3cd'; } else { const f=list[0]; dbg.innerHTML='✅ وصل '+list.length+' مصروف - كل كارت فيه زراري تعديل وحذف - أول مصروف: <b>'+escapeHtml(f.type||'-')+'</b> - المبلغ <b>'+formatNum(f.amount)+' ج.م</b> - التاريخ <b>'+escapeHtml(String(f.date||'-'))+'</b>'; dbg.style.background='#d1fae5'; dbg.style.borderColor='#059669'; dbg.style.color='#065f46'; } }
   const box=document.getElementById('expensesList'); if(!box) return;
   if(!list||!list.length){ box.innerHTML='<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:30px;text-align:center;color:#94a3b8;margin:0 4px;">لا توجد مصروفات - اضغط "مصروف جديد"</div>'; return; }
   box.innerHTML=list.map(x=>{
